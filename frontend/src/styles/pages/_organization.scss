@@ -1,0 +1,653 @@
+// Bailleurs, équipe, paramètres
+@use '../abstracts' as *;
+
+.donor-welcome {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 15px 17px;
+  background: linear-gradient(105deg,#f0f6ed,#f7f8f2);
+  border: 1px solid #e8eee4;
+  border-radius: 10px;
+}
+
+.donor-welcome-mark {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 auto;
+  place-items: center;
+  color: #56885e;
+  background: #e3efdf;
+  border-radius: 11px;
+}
+
+.donor-welcome {
+  > div:nth-child(2) {
+    flex: 1;
+  }
+  > div:nth-child(2) strong {
+    font: 700 15px 'Manrope',sans-serif;
+  }
+  p {
+    margin: 5px 0 0;
+    color: #849083;
+    font-size: 12px;
+  }
+}
+
+.donor-welcome-stat {
+  display: flex;
+  min-width: 75px;
+  flex-direction: column;
+  gap: 3px;
+  padding-left: 14px;
+  border-left: 1px solid #dfe8dc;
+  strong {
+    font: 700 19px 'Manrope',sans-serif;
+  }
+  strong small {
+    color: #9ba49b;
+    font-size: 13px;
+  }
+  span {
+    color: #8a958b;
+    font-size: 11px;
+  }
+}
+
+.donor-security-note {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #819087;
+  font-size: 12px;
+}
+
+.donor-logo {
+  display: grid;
+  width: 31px;
+  height: 31px;
+  flex: 0 0 auto;
+  place-items: center;
+  color: #45794e;
+  font: 700 12px 'Manrope',sans-serif;
+  background: #e8f1e5;
+  border-radius: 9px;
+}
+
+.donor-blue {
+  color: #507a99;
+  background: #e8f0f6;
+}
+
+.donor-orange {
+  color: #a97645;
+  background: #f8eee1;
+}
+
+.donor-purple {
+  color: #806a9d;
+  background: #f0ebf6;
+}
+
+.contact-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  strong {
+    color: #4b584e;
+    font-size: 12px;
+  }
+  small {
+    color: #9ba39c;
+    font-size: 11px;
+  }
+}
+
+.donor-project-count {
+  color: #727f74;
+  font-size: 12px;
+}
+
+.reports-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 0;
+  color: #64826a;
+  font-size: 12px;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.donor-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 0;
+  color: #4d8056;
+  font-size: 12px;
+  font-weight: 600;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.donor-access-banner {
+  background: #f8f8f2;
+  border-color: #efeee3;
+  > span {
+    display: grid;
+    width: 32px;
+    height: 32px;
+    flex: 0 0 auto;
+    place-items: center;
+    color: #958251;
+    background: #f1efdf;
+    border-radius: 9px;
+  }
+  > button {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    color: #858052;
+    font-size: 12px;
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+  }
+}
+
+.team-summary {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 14px 17px;
+  background: #f4f8f2;
+  border: 1px solid #e8eee5;
+  border-radius: 10px;
+}
+
+.team-summary-avatars {
+  display: flex;
+  align-items: center;
+  padding-left: 2px;
+}
+
+.team-summary-avatars .avatar,.team-extra {
+  width: 30px;
+  height: 30px;
+  margin-left: -3px;
+  border: 2px solid #f4f8f2;
+}
+
+.team-extra {
+  display: grid;
+  place-items: center;
+  color: #718174;
+  font-size: 11px;
+  background: #e7ede5;
+  border-radius: 50%;
+}
+
+.team-summary {
+  > div:nth-child(2) {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 4px;
+  }
+  > div:nth-child(2) strong {
+    font-size: 13px;
+  }
+  > div:nth-child(2) small {
+    color: #8e988f;
+    font-size: 11px;
+  }
+}
+
+.team-role-summary {
+  display: grid;
+  grid-template-columns: auto auto auto auto auto auto;
+  align-items: center;
+  gap: 6px 9px;
+  padding-left: 16px;
+  border-left: 1px solid #e0e9dd;
+  span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: #7e897f;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+  strong {
+    color: #4b594d;
+    font-size: 12px;
+  }
+}
+
+.role-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+.role-admin {
+  background: #63966a;
+}
+
+.role-field {
+  background: #7297b4;
+}
+
+.role-finance {
+  background: #bb8b5a;
+}
+
+.team-content-grid {
+  display: grid;
+  grid-template-columns: minmax(0,1.35fr) minmax(280px,.8fr);
+  gap: 13px;
+}
+
+.team-table-panel .table-toolbar {
+  min-height: 65px;
+}
+
+.table-heading {
+  margin: 0;
+  font: 700 15px 'Manrope',sans-serif;
+}
+
+.table-subheading {
+  margin: 4px 0 0;
+  color: #939d94;
+  font-size: 12px;
+}
+
+.role-chip {
+  display: inline-block;
+  padding: 5px 7px;
+  color: #58805d;
+  font-size: 11px;
+  background: #edf4eb;
+  border-radius: 5px;
+}
+
+.role-chip-blue {
+  color: #5b7f9a;
+  background: #edf2f7;
+}
+
+.role-chip-orange {
+  color: #a7794b;
+  background: #f8f0e5;
+}
+
+.role-chip-purple {
+  color: #806d98;
+  background: #f1edf6;
+}
+
+.role-chip-pink {
+  color: #9b6b7b;
+  background: #f7edf0;
+}
+
+.roles-panel {
+  align-self: start;
+}
+
+.role-list {
+  padding: 0 15px;
+}
+
+.role-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 0;
+  border-bottom: 1px solid $divider;
+}
+
+.role-icon {
+  display: grid;
+  width: 29px;
+  height: 29px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 8px;
+}
+
+.role-admin-bg {
+  color: #54855b;
+  background: #ebf3e9;
+}
+
+.role-project-bg {
+  color: #6083a0;
+  background: #edf2f7;
+}
+
+.role-field-bg {
+  color: #ad7b4d;
+  background: #f8f0e5;
+}
+
+.role-finance-bg {
+  color: #8572a0;
+  background: #f0edf5;
+}
+
+.role-donor-bg {
+  color: #9a8554;
+  background: #f5f2e6;
+}
+
+.role-item {
+  > span:nth-child(2) {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    flex-direction: column;
+    gap: 3px;
+  }
+  strong {
+    font-size: 12px;
+  }
+  small {
+    overflow: hidden;
+    color: #9aa39b;
+    font-size: 11px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.role-count {
+  color: #69776b;
+  font-size: 12px;
+}
+
+.role-security-note {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 14px;
+  color: #9a8b66;
+  font-size: 11px;
+  background: #faf8f1;
+  border-top: 1px solid #f0eee3;
+}
+
+.team-invite-banner {
+  background: #f5f8f2;
+}
+
+.team-invite-icon {
+  display: grid;
+  width: 35px;
+  height: 35px;
+  flex: 0 0 auto;
+  place-items: center;
+  color: #5c8a61;
+  background: #e7f0e3;
+  border-radius: 9px;
+}
+
+.settings-layout {
+  display: grid;
+  grid-template-columns: 195px minmax(0,1fr);
+  align-items: start;
+  gap: 15px;
+}
+
+.settings-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px;
+  background: $white;
+  border: 1px solid $border-light;
+  border-radius: 10px;
+  button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px;
+    color: #778379;
+    font-size: 12px;
+    text-align: left;
+    background: transparent;
+    border: 0;
+    border-radius: 7px;
+    cursor: pointer;
+  }
+  .settings-nav-active {
+    color: #3f784c;
+    background: #edf5ec;
+    font-weight: 600;
+  }
+}
+
+.settings-content {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.settings-panel {
+  padding-bottom: 14px;
+}
+
+.org-profile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 19px 16px;
+  border-bottom: 1px solid $divider;
+}
+
+.org-logo {
+  display: flex;
+  width: 47px;
+  height: 47px;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: $white;
+  background: #3e7848;
+  border-radius: 11px;
+  span {
+    font: 800 18px 'Manrope',sans-serif;
+  }
+  small {
+    font-size: 8px;
+    letter-spacing: .4px;
+  }
+}
+
+.org-profile {
+  > div {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  strong {
+    font-size: 13px;
+  }
+  small {
+    color: #929c93;
+    font-size: 11px;
+  }
+  button {
+    align-self: flex-start;
+    padding: 2px 0;
+    color: #4d8056;
+    font-size: 11px;
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+  }
+}
+
+.settings-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 12px;
+  padding: 15px 19px;
+  label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    color: #6c786e;
+    font-size: 12px;
+  }
+  input, select {
+    height: 34px;
+    padding: 0 9px;
+    color: #4c5b4f;
+    font-size: 12px;
+    background: $white;
+    border: 1px solid #e7ebe7;
+    border-radius: 6px;
+  }
+}
+
+.settings-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 19px;
+  > span {
+    color: #9ca49c;
+    font-size: 11px;
+  }
+}
+
+.preference-list {
+  padding: 0 18px;
+}
+
+.preference-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 12px 0;
+  border-top: 1px solid $divider;
+  > span {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  strong {
+    font-size: 12px;
+  }
+  small {
+    color: #929c93;
+    font-size: 11px;
+  }
+}
+
+.switch {
+  width: 33px;
+  height: 19px;
+  flex: 0 0 auto;
+  padding: 2px;
+  background: #d9dfd9;
+  border: 0;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background .2s;
+  > span {
+    display: block;
+    width: 15px;
+    height: 15px;
+    background: white;
+    border-radius: 50%;
+    box-shadow: 0 1px 2px #0002;
+    transition: transform .2s;
+  }
+}
+
+.switch-on {
+  background: #559162;
+  > span {
+    transform: translateX(14px);
+  }
+}
+
+.language-panel {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 15px;
+}
+
+.language-symbol {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  place-items: center;
+  color: #64815e;
+  background: #edf3e9;
+  border-radius: 9px;
+}
+
+.language-panel {
+  > div:nth-child(2) {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 4px;
+  }
+  strong {
+    font-size: 12px;
+  }
+  small {
+    color: #929c93;
+    font-size: 11px;
+    line-height: 1.5;
+  }
+}
+
+.language-chip {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 9px;
+  color: #607162;
+  font-size: 11px;
+  background: $white;
+  border: 1px solid $border;
+  border-radius: 6px;
+}
+
+.access-settings-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 18px;
+  border-top: 1px solid $divider;
+  > span:nth-child(2) {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 4px;
+  }
+  strong {
+    font-size: 12px;
+  }
+  small {
+    color: #929c93;
+    font-size: 11px;
+    line-height: 1.5;
+  }
+}
+

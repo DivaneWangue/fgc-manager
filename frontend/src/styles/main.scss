@@ -1,0 +1,20 @@
+// Point d’entrée des styles FGC Manager.
+// L’ordre des imports reproduit l’ordre de la cascade : ne pas le modifier sans vérifier.
+@use 'base/base';
+@use 'layout/shell';
+@use 'layout/brand';
+@use 'layout/sidebar';
+@use 'components/common';
+@use 'pages/dashboard';
+@use 'components/tables';
+@use 'pages/operations';
+@use 'pages/finance';
+@use 'pages/reports';
+@use 'pages/organization';
+@use 'components/modal';
+@use 'components/api';
+@use 'pages/login';
+@use 'base/animations';
+@use 'components/clock';
+@use 'base/responsive';
+@use 'base/print';

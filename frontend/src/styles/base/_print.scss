@@ -1,0 +1,32 @@
+// Impression
+@use '../abstracts' as *;
+
+@media print {
+  .sidebar,
+  .mobile-topbar,
+  .topbar,
+  .page-title > .button,
+  .app-footer,
+  .report-card-actions,
+  .report-card-period button,
+  .report-export-banner,
+  .toast-message,
+  .clock-widget {
+    display: none !important;
+  }
+  .main-content {
+    margin: 0;
+    padding: 0;
+  }
+  .page-content {
+    gap: 12px;
+    padding: 0;
+  }
+  .panel,.report-card {
+    break-inside: avoid;
+    box-shadow: none;
+  }
+  .report-card-grid {
+    grid-template-columns: repeat(2,1fr);
+  }
+}

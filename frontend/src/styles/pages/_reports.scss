@@ -1,0 +1,375 @@
+// Rapports
+@use '../abstracts' as *;
+
+.report-period-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 17px;
+  background: linear-gradient(100deg,#f1f7ef,#f8f8ef);
+  border: 1px solid #e8eee3;
+  border-radius: 10px;
+}
+
+.report-period-icon {
+  display: grid;
+  width: 37px;
+  height: 37px;
+  flex: 0 0 auto;
+  place-items: center;
+  color: #55865c;
+  background: #e4f0e0;
+  border-radius: 10px;
+}
+
+.report-period-banner {
+  > div {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 4px;
+  }
+  strong {
+    font-size: 13px;
+  }
+  small {
+    color: #8a948a;
+    font-size: 12px;
+  }
+  label {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 9px;
+    color: #778277;
+    background: white;
+    border: 1px solid #e6ebe4;
+    border-radius: 7px;
+  }
+  label span {
+    font-size: 12px;
+  }
+  select {
+    max-width: 120px;
+    color: #4e5e51;
+    font-size: 12px;
+    appearance: none;
+    background: transparent;
+    border: 0;
+    outline: none;
+  }
+  label svg {
+    position: absolute;
+    right: 7px;
+    pointer-events: none;
+  }
+}
+
+.report-card-grid {
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: 12px;
+}
+
+.report-card {
+  min-width: 0;
+  padding: 14px;
+  background: $white;
+  border: 1px solid $border-light;
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+}
+
+.report-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.report-icon {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border-radius: 9px;
+}
+
+.report-green {
+  color: #56885b;
+  background: #eaf3e8;
+}
+
+.report-blue {
+  color: #587f9f;
+  background: #eaf1f7;
+}
+
+.report-orange {
+  color: #b57d49;
+  background: #f9f0e4;
+}
+
+.report-purple {
+  color: #82709d;
+  background: #f0edf5;
+}
+
+.report-tag {
+  color: #9aa29a;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .8px;
+}
+
+.report-card {
+  h2 {
+    margin: 12px 0 5px;
+    font: 700 15px 'Manrope',sans-serif;
+  }
+  > p {
+    min-height: 30px;
+    margin: 0;
+    color: #89938b;
+    font-size: 12px;
+    line-height: 1.55;
+  }
+}
+
+.report-card-period {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 0 9px;
+  margin-top: 9px;
+  color: #78847a;
+  font-size: 11px;
+  border-top: 1px solid $divider;
+  > span {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+}
+
+.report-period-dot {
+  width: 5px;
+  height: 5px;
+  background: #72a279;
+  border-radius: 50%;
+}
+
+.report-card-period button {
+  display: grid;
+  width: 23px;
+  height: 22px;
+  place-items: center;
+  color: #9aa29b;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.report-card-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  .button {
+    min-height: 31px;
+    padding: 0 8px;
+    font-size: 11px;
+  }
+  .button svg {
+    width: 14px;
+  }
+}
+
+.report-view-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 5px 0;
+  color: #4d8056;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.report-content-grid {
+  display: grid;
+  grid-template-columns: minmax(0,1.25fr) minmax(310px,.85fr);
+  gap: 13px;
+}
+
+.indicator-list {
+  padding: 0 17px;
+}
+
+.indicator-row {
+  display: grid;
+  grid-template-columns: 32px minmax(130px,1fr) auto;
+  align-items: center;
+  gap: 8px 10px;
+  padding: 11px 0;
+  border-bottom: 1px solid $divider;
+}
+
+.indicator-icon {
+  display: grid;
+  width: 31px;
+  height: 31px;
+  grid-row: span 2;
+  place-items: center;
+  border-radius: 9px;
+}
+
+.indicator-green {
+  color: #56885b;
+  background: #eaf3e8;
+}
+
+.indicator-blue {
+  color: #587f9f;
+  background: #eaf1f7;
+}
+
+.indicator-orange {
+  color: #b57d49;
+  background: #f9f0e4;
+}
+
+.indicator-purple {
+  color: #82709d;
+  background: #f0edf5;
+}
+
+.indicator-row {
+  > span:nth-child(2) {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  strong {
+    font-size: 12px;
+  }
+  small {
+    color: #9aa29b;
+    font-size: 11px;
+  }
+  > b {
+    color: #435247;
+    font: 700 14px 'Manrope',sans-serif;
+    white-space: nowrap;
+  }
+}
+
+.indicator-progress {
+  grid-column: 2 / -1;
+  height: 4px;
+  overflow: hidden;
+  background: #edf0ed;
+  border-radius: 9px;
+  span {
+    display: block;
+    height: 100%;
+    background: #75a57a;
+    border-radius: inherit;
+  }
+}
+
+.report-data-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 17px;
+  color: #9b9279;
+  font-size: 11px;
+  background: #fcfaf4;
+  border-top: 1px solid #f1eee3;
+  > span {
+    display: grid;
+    width: 15px;
+    height: 15px;
+    place-items: center;
+    color: #9d8b57;
+    font-size: 12px;
+    font-weight: 700;
+    border: 1px solid #dcd4b9;
+    border-radius: 50%;
+  }
+}
+
+.recent-report-list {
+  padding: 0 16px;
+}
+
+.recent-report {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 12px 0;
+  border-bottom: 1px solid $divider;
+  > span:nth-child(2) {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    flex-direction: column;
+    gap: 4px;
+  }
+  strong {
+    overflow: hidden;
+    font-size: 12px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  small {
+    color: #99a29a;
+    font-size: 11px;
+  }
+  .status-pill {
+    font-size: 11px;
+  }
+}
+
+.recent-report-icon {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 8px;
+}
+
+.recent-green {
+  color: #56885b;
+  background: #eaf3e8;
+}
+
+.recent-blue {
+  color: #587f9f;
+  background: #eaf1f7;
+}
+
+.recent-orange {
+  color: #b57d49;
+  background: #f9f0e4;
+}
+
+.report-export-banner {
+  background: #f7f9f6;
+}
+
+.export-banner-icon {
+  display: grid;
+  width: 35px;
+  height: 35px;
+  flex: 0 0 auto;
+  place-items: center;
+  color: #58875e;
+  background: #eaf2e7;
+  border-radius: 9px;
+}

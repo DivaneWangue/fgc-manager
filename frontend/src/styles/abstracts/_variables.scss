@@ -1,0 +1,28 @@
+// Variables du thème FGC Manager
+
+// Couleurs principales
+$green: #2f7648;
+$green-dark: #235e39;
+$green-soft: #edf5ef;
+$ink: #202b23;
+$muted: #78827b;
+$white: #fff;
+$page-bg: #f5f7f4;
+
+// Bordures et séparateurs
+$border: #e8ece8;
+$border-light: #e9ede9;
+$divider: #f0f2f0;
+
+// Typographie
+$font-body: 'DM Sans', 'Segoe UI', sans-serif;
+$font-heading: 'Manrope', sans-serif;
+
+// Points de rupture (largeur d'écran)
+$breakpoints: (
+  sm: 420px,
+  md: 760px,
+  lg: 1020px,
+  xl: 1250px,
+  xxl: 1600px,
+);

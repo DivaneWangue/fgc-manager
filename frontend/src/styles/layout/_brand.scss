@@ -1,0 +1,56 @@
+// Marque (logo cliquable vers la Vue d’ensemble)
+@use '../abstracts' as *;
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.brand-button {
+  padding: 0;
+  color: inherit;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  &:focus-visible {
+    outline: 3px solid #b9d8b4;
+    outline-offset: 4px;
+    border-radius: 12px;
+  }
+}
+
+.brand-mark {
+  display: grid;
+  width: 39px;
+  height: 39px;
+  flex: 0 0 auto;
+  place-items: center;
+  color: white;
+  background: #36794a;
+  border-radius: 12px;
+}
+
+.brand-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  white-space: nowrap;
+  strong {
+    font: 800 17px $font-heading;
+    letter-spacing: -.5px;
+  }
+  strong span {
+    color: #63846b;
+    font-size: 10px;
+    letter-spacing: 1.4px;
+  }
+  small {
+    color: #959e96;
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 1px;
+  }
+}

@@ -1,0 +1,67 @@
+// Bouton date et heure (bas droite)
+@use '../abstracts' as *;
+
+.clock-widget {
+  position: fixed;
+  z-index: 65;
+  right: 22px;
+  bottom: 22px;
+  display: flex;
+  align-items: flex-end;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.clock-button {
+  display: grid;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  place-items: center;
+  color: $white;
+  background: var(--green);
+  border: 0;
+  border-radius: 50%;
+  box-shadow: 0 10px 28px rgba(25,46,30,.25);
+  cursor: pointer;
+  transition: background .18s, transform .18s;
+  &:hover {
+    background: var(--green-dark);
+    transform: translateY(-1px);
+  }
+  &:focus-visible {
+    outline: 3px solid #b9d8b4;
+    outline-offset: 2px;
+  }
+}
+
+.clock-button-active {
+  background: var(--green-dark);
+}
+
+.clock-panel {
+  display: flex;
+  align-items: flex-end;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 210px;
+  padding: 13px 16px;
+  background: $white;
+  border: 1px solid #e4ebe3;
+  border-radius: 12px;
+  box-shadow: 0 12px 35px rgba(25,46,30,.15);
+  animation: toast-in .2s ease-out;
+}
+
+.clock-time {
+  color: #1f2d22;
+  font: 700 26px $font-heading;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.5px;
+}
+
+.clock-date {
+  color: #849087;
+  font-size: 14px;
+  text-transform: capitalize;
+}

@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react'
-import { ArrowDownRight, ArrowUpRight, X } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { regions } from '../api/labels.js'
+import { ArrowDownRight, ArrowUpRight, Check, ChevronDown, X } from 'lucide-react'
 
 export function Button({ children, icon: Icon, variant = 'primary', className = '', ...props }) {
   return (
@@ -15,6 +16,54 @@ export function IconButton({ icon: Icon, label, className = '', ...props }) {
     <button className={`icon-button ${className}`} aria-label={label} title={label} {...props}>
       <Icon size={18} strokeWidth={1.8} />
     </button>
+  )
+}
+
+// Filtre de tableau : bouton compact et menu aux couleurs de l'application
+// (remplace la liste déroulante native du navigateur).
+export function FilterSelect({ icon: Icon, label, value, options, onChange }) {
+  const [open, setOpen] = useState(false)
+  const ref = useRef(null)
+  const items = options.map((option) => (typeof option === 'object' ? option : { value: option, label: option }))
+  const current = items.find((item) => item.value === value) || items[0]
+
+  useEffect(() => {
+    if (!open) return undefined
+    const close = (event) => {
+      if (ref.current && !ref.current.contains(event.target)) setOpen(false)
+    }
+    const escape = (event) => {
+      if (event.key === 'Escape') setOpen(false)
+    }
+    document.addEventListener('mousedown', close)
+    document.addEventListener('keydown', escape)
+    return () => {
+      document.removeEventListener('mousedown', close)
+      document.removeEventListener('keydown', escape)
+    }
+  }, [open])
+
+  return (
+    <div className="filter-select" ref={ref}>
+      <button type="button" className={`filter-select-button ${open ? 'filter-select-open' : ''}`} aria-haspopup="listbox" aria-expanded={open} aria-label={label} onClick={() => setOpen((state) => !state)}>
+        {Icon && <Icon size={15} />}
+        <span>{current?.label}</span>
+        <ChevronDown size={14} className="filter-select-chevron" />
+      </button>
+      {open && (
+        <ul className="filter-select-menu" role="listbox" aria-label={label}>
+          {items.map((item) => (
+            <li key={item.value} role="option" aria-selected={item.value === value}>
+              <button type="button" className={item.value === value ? 'filter-select-active' : ''} onClick={() => { onChange(item.value); setOpen(false) }}>
+                <span>{item.label}</span>
+                {item.count !== undefined && <small>{item.count}</small>}
+                {item.value === value && <Check size={14} />}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   )
 }
 
@@ -67,10 +116,10 @@ export function StatCard({ icon: Icon, label, value, note, trend, tone = 'green'
 export function StatusPill({ children }) {
   const value = String(children).toLowerCase()
   let tone = 'neutral'
-  if (['en cours', 'validée', 'actif', 'synchronisée', 'confirmé', 'publié'].includes(value)) tone = 'success'
-  if (['planifié', 'planifiée', 'à vérifier', 'à inviter', 'à synchroniser', 'brouillon'].includes(value)) tone = 'warning'
-  if (['terminé', 'terminée', 'terminée'].includes(value)) tone = 'complete'
-  if (['en retard', 'rejetée', 'inactif'].includes(value)) tone = 'danger'
+  if (['en cours', 'validée', 'validé', 'actif', 'synchronisée', 'confirmé', 'publié', 'enregistrée'].includes(value)) tone = 'success'
+  if (['planifié', 'planifiée', 'à vérifier', 'à inviter', 'à synchroniser', 'brouillon', 'soumise', 'invité', 'en génération'].includes(value)) tone = 'warning'
+  if (['terminé', 'terminée'].includes(value)) tone = 'complete'
+  if (['en retard', 'rejetée', 'inactif', 'suspendu', 'annulée', 'échec'].includes(value)) tone = 'danger'
   return <span className={`status-pill status-${tone}`}><i />{children}</span>
 }
 
@@ -97,122 +146,177 @@ export function EmptyState({ icon: Icon, title, detail, action }) {
   )
 }
 
-const field = (name, label, type = 'text', options) => ({ name, label, type, options })
+// Définition des formulaires. Un champ peut :
+// - lire ses options dans une source fournie par l'application (projets, produits…) ;
+// - n'apparaître que selon les autres valeurs (when) ;
+// - être facultatif (optional).
+const field = (name, label, type = 'text', extra = {}) => ({ name, label, type, ...extra })
+const choices = (labels) => Object.entries(labels).map(([value, label]) => ({ value, label }))
+const isExpense = (values) => values.type === 'expense'
 
 const formDefinitions = {
   project: {
     title: 'Créer un projet',
-    description: 'Ajoutez les informations principales. Vous pourrez compléter le cadre logique ensuite.',
+    description: 'Le code du projet est attribué automatiquement. Vous pourrez ensuite ajouter ses activités, son budget et ses indicateurs.',
     submit: 'Créer le projet',
     fields: [
-      field('name', 'Nom du projet', 'text'),
-      field('donor', 'Bailleur', 'text'),
-      field('region', 'Région', 'select', ['Centre', 'Littoral', 'Ouest', 'Nord-Ouest', 'Sud', 'Est', 'Adamaoua', 'Nord', 'Extrême-Nord', 'Sud-Ouest']),
-      field('budget', 'Budget prévisionnel (FCFA)', 'number'),
+      field('title', 'Nom du projet', 'text', { wide: true }),
+      field('donorId', 'Bailleur', 'select', { source: 'donors', optional: true, empty: 'Aucun bailleur pour le moment' }),
+      field('region', 'Région', 'select', { options: regions }),
+      field('totalBudget', 'Budget prévisionnel (FCFA)', 'number'),
+      field('status', 'Statut initial', 'select', { options: choices({ planned: 'Planifié', in_progress: 'En cours' }) }),
+      field('startDate', 'Date de début', 'date', { today: true }),
       field('endDate', 'Date de fin prévue', 'date'),
-      field('status', 'Statut initial', 'select', ['Planifié', 'En cours']),
+      field('strategicAxisId', 'Axe stratégique', 'select', { source: 'strategicAxes', optional: true, empty: 'Non renseigné', wide: true }),
+      field('description', 'Description', 'textarea', { optional: true }),
     ],
   },
   campaign: {
-    title: 'Planifier une campagne',
-    description: 'Créez une campagne de sensibilisation ou une activité collective.',
+    title: 'Planifier une activité',
+    description: 'Une activité (campagne, formation, reboisement…) est rattachée à un projet. Les sessions terrain y seront ensuite enregistrées.',
     submit: 'Planifier',
     fields: [
-      field('name', 'Nom de la campagne', 'text'),
-      field('type', 'Type d’activité', 'select', ['Sensibilisation', 'Reboisement', 'Formation', 'Sondage', 'Nettoyage']),
-      field('region', 'Région', 'select', ['Centre', 'Littoral', 'Ouest', 'Nord-Ouest', 'Sud', 'Est']),
-      field('date', 'Date prévue', 'date'),
-      field('beneficiaries', 'Bénéficiaires ciblés', 'number'),
-    ],
-  },
-  finance: {
-    title: 'Enregistrer une opération',
-    description: 'Saisissez une recette ou une dépense à rattacher à un projet.',
-    submit: 'Enregistrer',
-    fields: [
-      field('label', 'Libellé', 'text'),
-      field('type', 'Type d’opération', 'select', ['Dépense', 'Recette']),
-      field('project', 'Projet', 'project'),
-      field('category', 'Catégorie', 'select', ['Activité terrain', 'Équipement', 'Formation', 'Transport', 'Financement', 'Vente', 'Autre']),
-      field('amount', 'Montant (FCFA)', 'number'),
-      field('date', 'Date', 'date'),
+      field('title', 'Nom de l’activité', 'text', { wide: true }),
+      field('projectId', 'Projet', 'select', { source: 'projects', wide: true }),
+      field('plannedStartDate', 'Début prévu', 'date', { today: true }),
+      field('plannedEndDate', 'Fin prévue', 'date', { optional: true }),
+      field('description', 'Description', 'textarea', { optional: true }),
     ],
   },
   field: {
     title: 'Nouvelle collecte terrain',
-    description: 'Enregistrez une activité et les personnes rencontrées sur le terrain.',
+    description: 'Enregistrez une session d’activité et le nombre de participants rencontrés.',
     submit: 'Enregistrer la collecte',
     fields: [
-      field('project', 'Projet concerné', 'project'),
+      field('activityId', 'Activité', 'select', { source: 'activities', wide: true }),
+      field('date', 'Date de la session', 'date', { today: true }),
+      field('participantsCount', 'Nombre de participants', 'number'),
       field('location', 'Localité / zone', 'text'),
-      field('date', 'Date de l’activité', 'date'),
-      field('beneficiaries', 'Nombre de bénéficiaires', 'number'),
-      field('women', 'Dont femmes', 'number'),
-      field('notes', 'Notes de terrain', 'textarea'),
+      field('region', 'Région', 'select', { options: regions }),
+      field('theme', 'Thème abordé', 'textarea', { optional: true }),
+    ],
+  },
+  finance: {
+    title: 'Enregistrer une opération',
+    description: 'Une dépense part en brouillon ; avec son justificatif, elle est soumise au Financier pour validation.',
+    submit: 'Enregistrer',
+    fields: [
+      field('type', 'Type d’opération', 'select', { options: choices({ expense: 'Dépense', revenue: 'Recette' }) }),
+      field('projectId', 'Projet', 'select', { source: 'projects' }),
+      field('budgetLineId', 'Ligne budgétaire', 'select', { source: 'budgetLines', when: isExpense, empty: 'Aucune ligne budgétaire pour ce projet' }),
+      field('revenueType', 'Type de recette', 'select', { options: choices({ funding: 'Financement', other: 'Autre recette' }), when: (values) => !isExpense(values) }),
+      field('label', 'Libellé', 'text', { wide: true }),
+      field('amount', 'Montant (FCFA)', 'number'),
+      field('date', 'Date', 'date', { today: true }),
+      field('receipt', 'Justificatif (facture, reçu…)', 'file', { optional: true, when: isExpense, wide: true, hint: 'Facultatif maintenant, mais obligatoire pour soumettre la dépense.' }),
     ],
   },
   production: {
     title: 'Enregistrer une production',
-    description: 'Ajoutez les quantités produites au stock BioFerNa.',
+    description: 'Les quantités produites sont ajoutées au stock BioFerNa.',
     submit: 'Ajouter au stock',
     fields: [
-      field('productId', 'Produit', 'product'),
+      field('productId', 'Produit', 'select', { source: 'products' }),
       field('quantity', 'Quantité produite', 'number'),
-      field('date', 'Date de production', 'date'),
-      field('notes', 'Lot / commentaire', 'textarea'),
+      field('date', 'Date de production', 'date', { today: true }),
+      field('zone', 'Zone de production', 'select', { options: regions }),
+      field('productionCost', 'Coût de production (FCFA)', 'number', { optional: true }),
     ],
   },
   sale: {
     title: 'Enregistrer une vente',
-    description: 'Enregistrez une vente et mettez à jour le stock.',
+    description: 'La vente est refusée si le stock disponible est insuffisant.',
     submit: 'Enregistrer la vente',
     fields: [
-      field('productId', 'Produit', 'product'),
+      field('productId', 'Produit', 'select', { source: 'products' }),
       field('quantity', 'Quantité vendue', 'number'),
-      field('buyer', 'Acheteur / coopérative', 'text'),
-      field('date', 'Date de vente', 'date'),
+      field('customer', 'Acheteur / coopérative', 'text', { optional: true }),
+      field('zone', 'Zone de vente', 'select', { options: regions }),
+      field('date', 'Date de vente', 'date', { today: true }),
     ],
   },
   donor: {
-    title: 'Inviter un bailleur',
-    description: 'Créez son accès en lecture aux rapports validés de ses projets.',
+    title: 'Ajouter un bailleur',
+    description: 'Son accès en lecture sera ouvert depuis la liste des bailleurs ou lors de son rattachement à un projet.',
     submit: 'Ajouter le bailleur',
     fields: [
-      field('organization', 'Organisation', 'text'),
-      field('contact', 'Personne de contact', 'text'),
-      field('email', 'Adresse e-mail', 'email'),
-      field('project', 'Projet financé', 'project'),
+      field('name', 'Organisation', 'text'),
+      field('type', 'Type', 'select', { options: choices({ institution: 'Institution', ngo: 'ONG', private: 'Privé' }) }),
+      field('contactName', 'Personne de contact', 'text', { optional: true }),
+      field('email', 'Adresse e-mail', 'email', { optional: true }),
+      field('phone', 'Téléphone', 'text', { optional: true }),
+      field('country', 'Pays', 'text', { optional: true }),
     ],
   },
   team: {
     title: 'Ajouter un membre',
-    description: 'Créez un profil et attribuez-lui un rôle dans l’équipe.',
-    submit: 'Ajouter le membre',
+    description: 'Un mot de passe temporaire lui est envoyé par e-mail ; il devra le changer à sa première connexion.',
+    submit: 'Créer le compte',
     fields: [
-      field('name', 'Nom complet', 'text'),
+      field('firstName', 'Prénom', 'text'),
+      field('lastName', 'Nom', 'text'),
       field('email', 'Adresse e-mail', 'email'),
-      field('role', 'Rôle', 'select', ['Chef de projet', 'Animateur terrain', 'Financier / Comptable', 'Partenaire / bailleur']),
-      field('region', 'Région / base', 'select', ['Yaoundé', 'Centre', 'Littoral', 'Ouest', 'Nord-Ouest', 'Sud', 'À distance']),
+      field('phone', 'Téléphone', 'text', { optional: true }),
+      field('role', 'Rôle', 'select', { options: choices({ chef_projet: 'Chef de projet', animateur: 'Animateur terrain', financier: 'Financier / Comptable', admin: 'Administrateur' }) }),
+      field('region', 'Région / base', 'select', { options: ['Yaoundé', ...regions] }),
+    ],
+  },
+  report: {
+    title: 'Générer un rapport',
+    description: 'Le rapport PDF est produit à partir des données de la période. Le rapport consolidé couvre tous les projets. Il devra être validé avant d’être visible par les bailleurs.',
+    submit: 'Générer',
+    fields: [
+      field('type', 'Type de rapport', 'select', { options: choices({ activity: 'Rapport d’activités', financial: 'Rapport financier', consolidated: 'Rapport consolidé' }) }),
+      field('projectId', 'Projet', 'select', { source: 'projects', when: (values) => values.type !== 'consolidated' }),
+      field('periodStart', 'Début de période', 'date', { yearStart: true }),
+      field('periodEnd', 'Fin de période', 'date', { today: true }),
+      field('title', 'Titre (facultatif)', 'text', { optional: true, wide: true }),
     ],
   },
 }
 
-function localDate() {
-  const today = new Date()
-  return `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`
+function localDate(date = new Date()) {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
 }
 
-export function ActionModal({ type, projects = [], products = [], onClose, onSave }) {
+function normalizeOptions(options) {
+  return (options || []).map((option) => (typeof option === 'object' ? option : { value: option, label: option }))
+}
+
+function fieldOptions(item, values, sources) {
+  const source = item.source ? sources[item.source] : item.options
+  const options = normalizeOptions(typeof source === 'function' ? source(values) : source)
+  return item.optional && item.empty ? [{ value: '', label: item.empty }, ...options] : options
+}
+
+// Valeurs réellement envoyées : champs visibles uniquement, et listes ramenées à une option existante
+// (par exemple quand la ligne budgétaire ne correspond plus au projet choisi).
+function resolveValues(definition, values, sources) {
+  const resolved = {}
+  for (const item of definition.fields) {
+    if (item.when && !item.when({ ...values, ...resolved })) continue
+    let value = values[item.name]
+    if (item.type === 'select') {
+      const options = fieldOptions(item, { ...values, ...resolved }, sources)
+      if (!options.some((option) => String(option.value) === String(value))) value = options[0]?.value ?? ''
+    }
+    resolved[item.name] = value
+  }
+  return resolved
+}
+
+export function ActionModal({ type, sources = {}, initialValues = {}, onClose, onSave }) {
   const definition = formDefinitions[type]
   const [values, setValues] = useState(() => {
-    const defaults = { date: localDate(), endDate: '', status: 'Planifié', type: 'Dépense' }
+    const defaults = {}
     for (const item of definition.fields) {
-      if (item.type === 'select') defaults[item.name] = item.options[0]
-      if (item.type === 'project') defaults[item.name] = projects[0]?.id || ''
-      if (item.type === 'product') defaults[item.name] = products[0]?.id || ''
+      if (item.today) defaults[item.name] = localDate()
+      if (item.yearStart) defaults[item.name] = `${new Date().getFullYear()}-01-01`
     }
-    return defaults
+    return { ...defaults, ...initialValues }
   })
+  const [submitting, setSubmitting] = useState(false)
+  const [error, setError] = useState(null)
 
   useEffect(() => {
     const handleKeyDown = (event) => {
@@ -222,13 +326,27 @@ export function ActionModal({ type, projects = [], products = [], onClose, onSav
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [onClose])
 
+  const current = resolveValues(definition, values, sources)
+
   function updateValue(name, value) {
-    setValues((current) => ({ ...current, [name]: value }))
+    setValues((state) => ({ ...state, [name]: value }))
   }
 
-  function submit(event) {
+  async function submit(event) {
     event.preventDefault()
-    if (onSave(values) !== false) onClose()
+    setSubmitting(true)
+    setError(null)
+    try {
+      await onSave(current)
+      onClose()
+    } catch (exception) {
+      const labels = Object.fromEntries(definition.fields.map((item) => [item.name, item.label]))
+      setError({
+        message: exception.message,
+        details: (exception.violations || []).map((violation) => `${labels[violation.field] || violation.field} : ${violation.message}`),
+      })
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -245,42 +363,43 @@ export function ActionModal({ type, projects = [], products = [], onClose, onSav
         <form onSubmit={submit}>
           <div className="form-grid">
             {definition.fields.map((item) => {
-              const value = values[item.name] ?? ''
-              const common = {
-                id: `field-${item.name}`,
-                name: item.name,
-                value,
-                required: item.type !== 'textarea',
-                onChange: (event) => updateValue(item.name, event.target.value),
-              }
+              if (item.when && !item.when(current)) return null
+              const id = `field-${item.name}`
+              const common = { id, name: item.name, required: !item.optional }
               let control
-              if (item.type === 'select' || item.type === 'project' || item.type === 'product') {
-                const options = item.type === 'project'
-                  ? projects.map((project) => ({ value: project.id, label: project.name }))
-                  : item.type === 'product'
-                    ? products.map((product) => ({ value: product.id, label: product.name }))
-                    : item.options.map((option) => ({ value: option, label: option }))
+              if (item.type === 'select') {
+                const options = fieldOptions(item, current, sources)
                 control = (
-                  <select {...common}>
+                  <select {...common} value={current[item.name] ?? ''} onChange={(event) => updateValue(item.name, event.target.value)}>
+                    {options.length === 0 && <option value="">{item.empty || 'Aucun élément disponible'}</option>}
                     {options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
                   </select>
                 )
               } else if (item.type === 'textarea') {
-                control = <textarea {...common} rows="3" placeholder="Informations complémentaires…" />
+                control = <textarea {...common} rows="3" placeholder="Informations complémentaires…" value={values[item.name] ?? ''} onChange={(event) => updateValue(item.name, event.target.value)} />
+              } else if (item.type === 'file') {
+                control = <input {...common} type="file" accept=".pdf,.jpg,.jpeg,.png" onChange={(event) => updateValue(item.name, event.target.files?.[0] || null)} />
               } else {
-                control = <input {...common} type={item.type} min={item.type === 'number' ? '1' : undefined} step={item.name === 'amount' ? '1' : undefined} />
+                control = <input {...common} type={item.type} min={item.type === 'number' ? '0' : undefined} step={item.type === 'number' ? 'any' : undefined} value={values[item.name] ?? ''} onChange={(event) => updateValue(item.name, event.target.value)} />
               }
               return (
-                <label key={item.name} className={`form-field ${item.type === 'textarea' ? 'form-field-wide' : ''}`} htmlFor={common.id}>
-                  <span>{item.label}</span>
+                <label key={item.name} className={`form-field ${item.type === 'textarea' || item.wide ? 'form-field-wide' : ''}`} htmlFor={id}>
+                  <span>{item.label}{item.optional && item.type !== 'select' ? ' (facultatif)' : ''}</span>
                   {control}
+                  {item.hint && <small className="form-hint">{item.hint}</small>}
                 </label>
               )
             })}
           </div>
+          {error && (
+            <div className="form-error" role="alert">
+              {error.message}
+              {error.details.length > 0 && <ul>{error.details.map((detail) => <li key={detail}>{detail}</li>)}</ul>}
+            </div>
+          )}
           <div className="modal-actions">
             <Button type="button" variant="subtle" onClick={onClose}>Annuler</Button>
-            <Button type="submit">{definition.submit}</Button>
+            <Button type="submit" disabled={submitting}>{submitting ? 'Enregistrement…' : definition.submit}</Button>
           </div>
         </form>
       </section>

@@ -1,12 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { BarChart3, Bell, BriefcaseBusiness, ChevronDown, Clock, ClipboardList, FileBarChart, HandCoins, Leaf, Menu, Search, Settings2, Sprout, TreePine, Users, WalletCards, X,} from 'lucide-react'
+import { ArrowLeft, Bell, BriefcaseBusiness, ChevronDown, Clock, ClipboardList, FileBarChart, HandCoins, LayoutDashboard, Leaf, LogOut, Menu, Search, Settings2, Sprout, TreePine, Users, WalletCards, X } from 'lucide-react'
+import { canAccess, roleColors, roleLabels } from '../api/labels.js'
 import { Avatar, IconButton } from './ui.jsx'
 
+// Modules de l'espace de travail (barre latérale). La Vue d'ensemble n'y figure pas :
+// c'est la page d'accueil, accessible par le bouton dédié en haut de la barre.
 const navigation = [
   { section: 'Espace de travail', items: [
-    { id: 'dashboard', label: 'Vue d’ensemble', icon: BarChart3 },
     { id: 'projects', label: 'Projets', icon: BriefcaseBusiness },
-    { id: 'campaigns', label: 'Campagnes', icon: ClipboardList, badge: '3' },
+    { id: 'campaigns', label: 'Campagnes', icon: ClipboardList },
     { id: 'field', label: 'Collecte terrain', icon: TreePine },
   ] },
   { section: 'Gestion', items: [
@@ -20,39 +22,31 @@ const navigation = [
   ] },
 ]
 
-const pageDescriptions = {
-  dashboard: ['Vue d’ensemble', 'Voici ce qui se passe au sein de la FGC.'],
-  projects: ['Projets', 'Planifiez et suivez les projets et leurs résultats.'],
-  campaigns: ['Campagnes & sensibilisation', 'Organisez les campagnes et suivez les personnes touchées.'],
-  field: ['Collecte de données terrain', 'Les activités et bénéficiaires remontés par les équipes.'],
-  finance: ['Suivi financier', 'Budgets, dépenses et recettes de votre portefeuille.'],
-  bioferna: ['BioFerNa · AGR', 'Production, stock et commercialisation des biofertilisants.'],
-  reports: ['Rapports & indicateurs', 'Préparez vos rapports d’activités et financiers.'],
-  donors: ['Espace bailleurs', 'Partagez les résultats avec vos partenaires financiers.'],
-  team: ['Équipe & utilisateurs', 'Gérez les profils et les accès de la plateforme.'],
-  settings: ['Paramètres', 'Personnalisez votre espace de travail.'],
-}
+const searchablePages = [
+  { id: 'dashboard', label: 'Vue d’ensemble' },
+  ...navigation.flatMap((group) => group.items),
+  { id: 'settings', label: 'Paramètres' },
+]
 
-// Pages qui affichent déjà leur propre titre (PageTitle) : la barre du haut ne le répète pas.
-const pagesWithOwnTitle = new Set(['projects', 'campaigns', 'field', 'finance', 'bioferna', 'reports', 'donors', 'team', 'settings'])
-
-function getPageDescription(id) {
-  return pageDescriptions[id] || pageDescriptions.dashboard
-}
-
-function Brand() {
-  return (
-    <div className="brand">
-      <div className="brand-mark"><Leaf size={21} fill="currentColor" /></div>
-      <div className="brand-copy">
+function Brand({ onClick }) {
+  const content = (
+    <>
+      <span className="brand-mark"><Leaf size={21} fill="currentColor" /></span>
+      <span className="brand-copy">
         <strong>FGC <span>MANAGER</span></strong>
         <small>FAMILY GREEN CORPORATION</small>
-      </div>
-    </div>
+      </span>
+    </>
   )
+  if (!onClick) return <div className="brand">{content}</div>
+  return <button className="brand brand-button" onClick={onClick} title="Vue d’ensemble">{content}</button>
 }
 
-export function Sidebar({ activePage, onNavigate, open, onClose }) {
+export function Sidebar({ user, badges = {}, activePage, onNavigate, open, onClose }) {
+  const go = (id) => { onNavigate(id); onClose() }
+  const groups = navigation
+    .map((group) => ({ ...group, items: group.items.filter((item) => canAccess(user.role, item.id)) }))
+    .filter((group) => group.items.length > 0)
   return (
     <>
       {open && <button className="sidebar-backdrop" aria-label="Fermer le menu" onClick={onClose} />}
@@ -61,24 +55,25 @@ export function Sidebar({ activePage, onNavigate, open, onClose }) {
           <Brand />
           <IconButton icon={X} label="Fermer le menu" className="sidebar-close" onClick={onClose} />
         </div>
-        <button className="workspace-switcher">
-          <span className="workspace-avatar"><Sprout size={17} /></span>
-          <span><strong>Family Green Corp.</strong><small>Organisation</small></span>
-          <ChevronDown size={15} />
+        <button className="overview-link" onClick={() => go('dashboard')}>
+          <ArrowLeft size={16} />
+          <LayoutDashboard size={18} strokeWidth={1.8} />
+          <span>Vue d’ensemble</span>
         </button>
         <nav className="side-nav" aria-label="Navigation principale">
-          {navigation.map((group) => (
+          {groups.map((group) => (
             <div className="nav-group" key={group.section}>
               <span className="nav-section-label">{group.section}</span>
-              {group.items.map(({ id, label, icon: Icon, badge }) => (
+              {group.items.map(({ id, label, icon: Icon }) => (
                 <button
                   className={`nav-link ${activePage === id ? 'nav-link-active' : ''}`}
                   key={id}
-                  onClick={() => { onNavigate(id); onClose() }}
+                  aria-current={activePage === id ? 'page' : undefined}
+                  onClick={() => go(id)}
                 >
                   <Icon size={18} strokeWidth={1.8} />
                   <span>{label}</span>
-                  {badge && <small className="nav-badge">{badge}</small>}
+                  {badges[id] && <small className="nav-badge">{badges[id]}</small>}
                 </button>
               ))}
             </div>
@@ -90,35 +85,35 @@ export function Sidebar({ activePage, onNavigate, open, onClose }) {
           <strong>Chaque action compte</strong>
           <p>Ensemble, nous faisons grandir un avenir plus vert.</p>
         </div>
-        <button className={`nav-link settings-link ${activePage === 'settings' ? 'nav-link-active' : ''}`} onClick={() => { onNavigate('settings'); onClose() }}>
+        <button className={`nav-link settings-link ${activePage === 'settings' ? 'nav-link-active' : ''}`} onClick={() => go('settings')}>
           <Settings2 size={18} strokeWidth={1.8} />
           <span>Paramètres</span>
         </button>
         <div className="sidebar-user">
-          <Avatar initials="MT" color="green" />
-          <span><strong>Marie-Claire T.</strong><small>Administratrice</small></span>
-          <ChevronDown size={15} />
+          <Avatar initials={user.initials} color={roleColors[user.role]} />
+          <span><strong>{user.firstName} {user.lastName.slice(0, 1)}.</strong><small>{roleLabels[user.role]}</small></span>
         </div>
-        <div className="sidebar-version">FGC Manager <span>v0.1 · Démo</span></div>
+        <div className="sidebar-version">FGC Manager <span>v0.1 · Local</span></div>
       </aside>
     </>
   )
 }
 
-function SearchBox({ projects, onNavigate, query, setQuery }) {
+function SearchBox({ user, projects, onNavigate, query, setQuery }) {
   const [focused, setFocused] = useState(false)
   const results = useMemo(() => {
     const needle = query.trim().toLocaleLowerCase('fr')
     if (!needle) return []
-    const pages = navigation.flatMap((group) => group.items)
+    const pages = searchablePages
+      .filter((item) => canAccess(user.role, item.id))
       .filter((item) => item.label.toLocaleLowerCase('fr').includes(needle))
       .map((item) => ({ id: item.id, label: item.label, type: 'Module' }))
     const projectResults = projects
-      .filter((project) => project.name.toLocaleLowerCase('fr').includes(needle) || project.id.toLocaleLowerCase('fr').includes(needle))
+      .filter((project) => project.name.toLocaleLowerCase('fr').includes(needle) || project.code.toLocaleLowerCase('fr').includes(needle))
       .slice(0, 3)
       .map((project) => ({ id: 'projects', label: project.name, type: 'Projet' }))
     return [...projectResults, ...pages].slice(0, 6)
-  }, [projects, query])
+  }, [projects, query, user.role])
 
   return (
     <div className={`search-box ${focused ? 'search-focused' : ''}`}>
@@ -147,6 +142,14 @@ function SearchBox({ projects, onNavigate, query, setQuery }) {
       )}
     </div>
   )
+}
+
+function timeAgo(value) {
+  const minutes = Math.round((Date.now() - new Date(value).getTime()) / 60000)
+  if (minutes < 1) return 'À l’instant'
+  if (minutes < 60) return `Il y a ${minutes} min`
+  if (minutes < 1440) return `Il y a ${Math.round(minutes / 60)} h`
+  return new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short' }).format(new Date(value))
 }
 
 export function ClockButton() {
@@ -199,63 +202,66 @@ export function ClockButton() {
   )
 }
 
-export function Topbar({ activePage, projects, query, setQuery, onNavigate, onNotify }) {
+export function Topbar({ user, activePage, projects, notifications, badges, query, setQuery, onNavigate, onReadNotification, onReadAll, onLogout }) {
   const [notificationsOpen, setNotificationsOpen] = useState(false)
   const [profileOpen, setProfileOpen] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
-  const [title, description] = getPageDescription(activePage)
+  const isHome = activePage === 'dashboard'
+  const notificationItems = notifications?.items || []
+  const unread = notifications?.meta?.unreadCount || 0
 
   return (
     <>
-      <div className="mobile-topbar">
-        <IconButton icon={Menu} label="Ouvrir le menu" onClick={() => setMobileMenuOpen(true)} />
-        <Brand />
-        <span className="mobile-topbar-spacer" />
-        <IconButton icon={Bell} label="Notifications" onClick={() => setNotificationsOpen((open) => !open)} />
-      </div>
-      <Sidebar activePage={activePage} onNavigate={onNavigate} open={mobileMenuOpen} onClose={() => setMobileMenuOpen(false)} />
+      {!isHome && (
+        <>
+          <div className="mobile-topbar">
+            <IconButton icon={Menu} label="Ouvrir le menu" onClick={() => setMobileMenuOpen(true)} />
+            <Brand onClick={() => onNavigate('dashboard')} />
+          </div>
+          <Sidebar user={user} badges={badges} activePage={activePage} onNavigate={onNavigate} open={mobileMenuOpen} onClose={() => setMobileMenuOpen(false)} />
+        </>
+      )}
       <header className="topbar">
         <div className="topbar-page">
-          {!pagesWithOwnTitle.has(activePage) && (
-            <>
-              <h1>{title}</h1>
-              <p>{description}</p>
-            </>
-          )}
+          {isHome && <Brand />}
         </div>
         <div className="topbar-actions">
-          <SearchBox projects={projects} onNavigate={onNavigate} query={query} setQuery={setQuery} />
+          <SearchBox user={user} projects={projects} onNavigate={onNavigate} query={query} setQuery={setQuery} />
           <div className="topbar-divider" />
           <div className="popover-wrap">
             <IconButton icon={Bell} label="Notifications" className="notification-button" onClick={() => { setNotificationsOpen((open) => !open); setProfileOpen(false) }} />
-            <span className="notification-dot" />
+            {unread > 0 && <span className="notification-dot" />}
             {notificationsOpen && (
               <div className="popover notification-popover">
-                <div className="popover-header"><strong>Notifications</strong><button onClick={() => onNotify('Toutes les notifications sont marquées comme lues.')}>Tout marquer comme lu</button></div>
-                <div className="notification-item"><span className="notification-mark mark-orange" /><div><strong>Une dépense attend votre validation</strong><p>Transport équipe terrain · 380 000 FCFA</p><small>Il y a 1 h</small></div></div>
-                <div className="notification-item"><span className="notification-mark mark-green" /><div><strong>Rapport mensuel prêt à consulter</strong><p>Projet Restauration des forêts communautaires</p><small>Il y a 3 h</small></div></div>
-                <button className="popover-footer" onClick={() => { onNavigate('reports'); setNotificationsOpen(false) }}>Voir les rapports <span>→</span></button>
+                <div className="popover-header"><strong>Notifications{unread > 0 ? ` (${unread})` : ''}</strong>{unread > 0 && <button onClick={onReadAll}>Tout marquer comme lu</button>}</div>
+                {notificationItems.length === 0 && <div className="notification-item"><span className="notification-mark mark-green" /><div><strong>Aucune notification</strong><p>Vous êtes à jour.</p></div></div>}
+                {notificationItems.map((item) => (
+                  <button key={item.id} className={`notification-item ${item.read ? 'notification-read' : ''}`} onClick={() => !item.read && onReadNotification(item.id)}>
+                    <span className={`notification-mark ${item.read ? 'mark-green' : 'mark-orange'}`} />
+                    <div><strong>{item.title}</strong><p>{item.message}</p><small>{timeAgo(item.createdAt)}</small></div>
+                  </button>
+                ))}
               </div>
             )}
           </div>
           <div className="topbar-divider" />
           <div className="popover-wrap">
             <button className="profile-button" onClick={() => { setProfileOpen((open) => !open); setNotificationsOpen(false) }}>
-              <Avatar initials="MT" color="green" size="small" />
-              <span><strong>Marie-Claire</strong><small>Administratrice</small></span>
+              <Avatar initials={user.initials} color={roleColors[user.role]} size="small" />
+              <span><strong>{user.firstName}</strong><small>{roleLabels[user.role]}</small></span>
               <ChevronDown size={15} />
             </button>
             {profileOpen && (
               <div className="popover profile-popover">
-                <div className="profile-popover-title"><Avatar initials="MT" color="green" /><span><strong>Marie-Claire Tchoumi</strong><small>Administratrice FGC</small></span></div>
+                <div className="profile-popover-title"><Avatar initials={user.initials} color={roleColors[user.role]} /><span><strong>{user.fullName}</strong><small>{user.email}</small></span></div>
                 <button onClick={() => { onNavigate('settings'); setProfileOpen(false) }}><Settings2 size={16} /> Paramètres du compte</button>
-                <button onClick={() => { onNotify('La déconnexion sera activée avec le service d’authentification.'); setProfileOpen(false) }}><X size={16} /> Se déconnecter</button>
+                <button onClick={() => { setProfileOpen(false); onLogout() }}><LogOut size={16} /> Se déconnecter</button>
               </div>
             )}
           </div>
         </div>
       </header>
-      <span className="sr-only" aria-live="polite">{title}</span>
+      <span className="sr-only" aria-live="polite">{searchablePages.find((item) => item.id === activePage)?.label}</span>
     </>
   )
 }
