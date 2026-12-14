@@ -13,9 +13,10 @@ security:
         dev:
             pattern: ^/(_profiler(/|$)|(_wdt|assets|build)/)
             security: false
-        # Endpoints publics : connexion, vérification 2FA, santé, documentation
+        # Endpoints publics : connexion, vérification 2FA, santé, documentation,
+        # vue d'ensemble en lecture seule
         public:
-            pattern: ^/api/(v1/auth/(login|2fa/verify)|v1/health|doc)
+            pattern: ^/api/(v1/auth/(login|2fa/verify)|v1/health|v1/public/|doc)
             security: false
         api:
             pattern: ^/api

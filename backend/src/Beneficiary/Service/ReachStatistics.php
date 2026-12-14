@@ -30,7 +30,7 @@ final readonly class ReachStatistics
      *
      * @return array{peopleReached: int, women: int, youth: int, womenShare: float, youthShare: float, sessions: int, declaredParticipants: int, regionsCovered: int, byRegion: list<array{region: string, people: int}>}
      */
-    public function compute(User $user, Period $period, array $filters = []): array
+    public function compute(?User $user, Period $period, array $filters = []): array
     {
         $people = $this->attendanceQuery($user, $period, $filters)
             ->select('COUNT(DISTINCT b.id) AS total')
@@ -70,7 +70,7 @@ final readonly class ReachStatistics
     /**
      * @param array{projectIds?: list<int>, region?: ?string, donorId?: ?int, axisId?: ?int} $filters
      */
-    private function attendanceQuery(User $user, Period $period, array $filters): QueryBuilder
+    private function attendanceQuery(?User $user, Period $period, array $filters): QueryBuilder
     {
         $qb = $this->entityManager->createQueryBuilder()
             ->from(Attendance::class, 'att')
@@ -85,7 +85,7 @@ final readonly class ReachStatistics
     /**
      * @param array{projectIds?: list<int>, region?: ?string, donorId?: ?int, axisId?: ?int} $filters
      */
-    private function sessionQuery(User $user, Period $period, array $filters): QueryBuilder
+    private function sessionQuery(?User $user, Period $period, array $filters): QueryBuilder
     {
         $qb = $this->entityManager->createQueryBuilder()
             ->from(Session::class, 's')
@@ -98,7 +98,7 @@ final readonly class ReachStatistics
     /**
      * @param array{projectIds?: list<int>, region?: ?string, donorId?: ?int, axisId?: ?int} $filters
      */
-    private function filter(QueryBuilder $qb, User $user, Period $period, array $filters): QueryBuilder
+    private function filter(QueryBuilder $qb, ?User $user, Period $period, array $filters): QueryBuilder
     {
         $this->access->restrict($qb, 'p', $user);
 

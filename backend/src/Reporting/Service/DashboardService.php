@@ -38,7 +38,10 @@ final readonly class DashboardService
      *
      * @return array<string, mixed>
      */
-    public function build(User $user, Period $period, array $filters): array
+    /**
+     * Sans utilisateur : vue d'ensemble publique (toute l'organisation, sans les éléments internes).
+     */
+    public function build(?User $user, Period $period, array $filters): array
     {
         $projects = $this->projectQuery($user, $filters)->getQuery()->getResult();
         $projectIds = array_map(static fn (Project $p) => $p->getId(), $projects);
@@ -85,10 +88,13 @@ final readonly class DashboardService
             'regions' => $this->regions($projects),
         ];
 
-        // Éléments réservés aux rôles internes
-        if (Role::Donor !== $user->getRole()) {
-            $dashboard['pendingExpenses'] = $this->pendingExpenses($projectIds);
+        // Ventes BioFerNa : chiffres globaux, visibles par l'équipe et sur la vue publique
+        if (null === $user || Role::Donor !== $user->getRole()) {
             $dashboard['agr'] = $this->agr->compute($period);
+        }
+        // Dépenses en attente : réservées aux rôles internes
+        if (null !== $user && Role::Donor !== $user->getRole()) {
+            $dashboard['pendingExpenses'] = $this->pendingExpenses($projectIds);
         }
 
         return $dashboard;
@@ -97,7 +103,7 @@ final readonly class DashboardService
     /**
      * @param array{projectId?: ?int, region?: ?string, donorId?: ?int, axisId?: ?int} $filters
      */
-    private function projectQuery(User $user, array $filters): QueryBuilder
+    private function projectQuery(?User $user, array $filters): QueryBuilder
     {
         $qb = $this->entityManager->createQueryBuilder()
             ->select('p')

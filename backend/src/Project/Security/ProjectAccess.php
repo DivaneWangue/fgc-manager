@@ -27,8 +27,15 @@ final readonly class ProjectAccess
      * Restreint une requête au périmètre de l'utilisateur.
      * $projectAlias désigne l'alias (ou le chemin) du projet dans la requête.
      */
-    public function restrict(QueryBuilder $qb, string $projectAlias, User $user): QueryBuilder
+    /**
+     * Sans utilisateur (vue d'ensemble publique), aucune restriction : chiffres de toute l'organisation.
+     */
+    public function restrict(QueryBuilder $qb, string $projectAlias, ?User $user): QueryBuilder
     {
+        if (null === $user) {
+            return $qb;
+        }
+
         $param = 'scope_user_'.preg_replace('/\W/', '_', $projectAlias);
 
         match ($user->getRole()) {

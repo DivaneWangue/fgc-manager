@@ -33,6 +33,21 @@ final class AuthTest extends ApiTestCase
         $this->assertStatus(401);
     }
 
+    public function testPublicOverviewIsReadableWithoutLogin(): void
+    {
+        $overview = $this->api('GET', '/api/v1/public/overview');
+        $this->assertStatus(200);
+        self::assertSame(4, $overview['dashboard']['projects']['total']);
+        self::assertCount(4, $overview['projects']);
+        // Ni éléments internes ni données personnelles
+        self::assertArrayNotHasKey('pendingExpenses', $overview['dashboard']);
+        self::assertArrayNotHasKey('manager', $overview['projects'][0]);
+
+        // Le reste de l'API exige toujours une connexion
+        $this->api('GET', '/api/v1/dashboard');
+        $this->assertStatus(401);
+    }
+
     public function testErrorsAreTranslatedInTheUserLanguage(): void
     {
         $this->api('PATCH', '/api/v1/auth/me', self::MANAGER, ['locale' => 'en']);
