@@ -7,7 +7,7 @@ import { Button } from '../components/ui.jsx'
 // 1. e-mail + mot de passe ;
 // 2. code reçu par e-mail (Administrateur et Financier) ;
 // 3. nouveau mot de passe si le compte utilise encore un mot de passe temporaire.
-export default function LoginPage({ onLogin, notice }) {
+export default function LoginPage({ onLogin, onBack, notice }) {
   const [step, setStep] = useState('credentials')
   const [form, setForm] = useState({ email: '', password: '', code: '', newPassword: '', confirm: '' })
   const [challengeId, setChallengeId] = useState('')
@@ -93,6 +93,7 @@ export default function LoginPage({ onLogin, notice }) {
             </label>
             {error && <p className="form-error" role="alert">{error}</p>}
             <Button type="submit" disabled={busy}>{busy ? 'Connexion…' : 'Se connecter'} <ArrowRight size={16} /></Button>
+            {onBack && <button type="button" className="login-back" onClick={onBack}>← Retour à la vue d’ensemble</button>}
           </form>
         )}
 

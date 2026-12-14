@@ -25,7 +25,7 @@ export const regions = ['Centre', 'Littoral', 'Ouest', 'Nord-Ouest', 'Sud-Ouest'
 
 // Pages visibles par rôle (les droits réels sont appliqués par l'API).
 const pageAccess = {
-  admin: ['projects', 'campaigns', 'field', 'finance', 'bioferna', 'reports', 'donors', 'team'],
+  admin: ['projects', 'campaigns', 'field', 'finance', 'bioferna', 'reports', 'donors', 'team', 'history'],
   chef_projet: ['projects', 'campaigns', 'field', 'finance', 'bioferna', 'reports', 'donors'],
   animateur: ['projects', 'campaigns', 'field', 'finance', 'bioferna'],
   financier: ['projects', 'campaigns', 'finance', 'bioferna', 'reports', 'donors'],
@@ -39,3 +39,30 @@ export function canAccess(role, page) {
 
 export const isStaff = (role) => ['admin', 'chef_projet', 'financier'].includes(role)
 export const canValidateExpenses = (role) => ['admin', 'financier'].includes(role)
+
+// Libellés des actions du journal d'audit
+export const auditLabels = {
+  'auth.login': 'Connexion à l’espace de travail',
+  'auth.donor_login': 'Connexion d’un bailleur',
+  'user.password_changed': 'Mot de passe modifié',
+  'user.enabled': 'Compte réactivé',
+  'user.disabled': 'Compte désactivé',
+  'project.restored': 'Projet restauré',
+  'revenue.updated': 'Recette modifiée',
+  'revenue.deleted': 'Recette supprimée',
+  'project.created': 'Nouveau projet créé',
+  'project.status_changed': 'Statut de projet modifié',
+  'project.archived': 'Projet archivé',
+  'project.deleted': 'Projet supprimé',
+  'expense.submitted': 'Dépense soumise à validation',
+  'expense.validated': 'Dépense validée',
+  'expense.rejected': 'Dépense rejetée',
+  'revenue.created': 'Recette enregistrée',
+  'report.validated': 'Rapport validé',
+  'report.downloaded_by_donor': 'Rapport consulté par un bailleur',
+  'user.created': 'Compte utilisateur créé',
+  'user.role_changed': 'Rôle utilisateur modifié',
+  'user.password_reset': 'Mot de passe réinitialisé',
+  'agr.stock_adjusted': 'Stock BioFerNa ajusté',
+  'export.accounting': 'Export comptable téléchargé',
+}

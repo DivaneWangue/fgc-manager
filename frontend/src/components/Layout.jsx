@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowLeft, Bell, BriefcaseBusiness, ChevronDown, Clock, ClipboardList, FileBarChart, HandCoins, LayoutDashboard, Leaf, LogOut, Menu, Search, Settings2, Sprout, TreePine, Users, WalletCards, X } from 'lucide-react'
+import { ArrowLeft, Bell, BriefcaseBusiness, ChevronDown, Clock, ClipboardList, FileBarChart, HandCoins, History, LayoutDashboard, Leaf, LogOut, Menu, Search, Settings2, Sprout, TreePine, Users, WalletCards, X } from 'lucide-react'
 import { canAccess, roleColors, roleLabels } from '../api/labels.js'
 import { Avatar, IconButton } from './ui.jsx'
 
@@ -19,6 +19,7 @@ const navigation = [
   { section: 'Organisation', items: [
     { id: 'donors', label: 'Bailleurs', icon: HandCoins },
     { id: 'team', label: 'Équipe', icon: Users },
+    { id: 'history', label: 'Historique', icon: History },
   ] },
 ]
 
@@ -28,7 +29,7 @@ const searchablePages = [
   { id: 'settings', label: 'Paramètres' },
 ]
 
-function Brand({ onClick }) {
+export function Brand({ onClick }) {
   const content = (
     <>
       <span className="brand-mark"><Leaf size={21} fill="currentColor" /></span>

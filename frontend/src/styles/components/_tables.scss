@@ -460,3 +460,37 @@ th:first-child,td:first-child {
     transform: translateY(-4px);
   }
 }
+
+// Historique : filtres de période
+.history-toolbar {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.history-date {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #89938b;
+  font-size: 13px;
+  font-weight: 600;
+
+  input {
+    height: 34px;
+    padding: 0 8px;
+    color: #68746a;
+    font: inherit;
+    background: $white;
+    border: 1px solid $border-light;
+    border-radius: 7px;
+    outline: none;
+
+    &:focus {
+      border-color: var(--green);
+    }
+  }
+}
+
+.history-loading {
+  padding: 18px 20px;
+}

@@ -169,5 +169,6 @@ export const pageResources = {
   reports: ['reports', 'dashboard', 'projects'],
   donors: ['donors', 'projects', 'reports'],
   team: ['users'],
+  history: ['users'],
   settings: [],
 }

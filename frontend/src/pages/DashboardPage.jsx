@@ -1,5 +1,5 @@
-import { ArrowRight, ArrowUpRight, CalendarDays, Download, FolderKanban, Leaf, Plus, UsersRound, Wallet } from 'lucide-react'
-import { canAccess } from '../api/labels.js'
+import { ArrowRight, ArrowUpRight, CalendarDays, Download, FolderKanban, Leaf, LogIn, MapPin, Plus, UsersRound, Wallet } from 'lucide-react'
+import { auditLabels, canAccess } from '../api/labels.js'
 import { Panel, PanelHeading, ProgressBar, StatCard, StatusPill } from '../components/ui.jsx'
 import { formatMoney } from '../utils/formatters.js'
 
@@ -7,25 +7,6 @@ const monthNames = ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Juin', 'Juil', 'Août',
 const compact = (value) => new Intl.NumberFormat('fr-FR', { notation: 'compact', maximumFractionDigits: 1 }).format(Number(value) || 0)
 const number = (value) => new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 }).format(Number(value) || 0)
 
-const auditLabels = {
-  'auth.login': 'Connexion à l’espace de travail',
-  'auth.donor_login': 'Connexion d’un bailleur',
-  'project.created': 'Nouveau projet créé',
-  'project.status_changed': 'Statut de projet modifié',
-  'project.archived': 'Projet archivé',
-  'project.deleted': 'Projet supprimé',
-  'expense.submitted': 'Dépense soumise à validation',
-  'expense.validated': 'Dépense validée',
-  'expense.rejected': 'Dépense rejetée',
-  'revenue.created': 'Recette enregistrée',
-  'report.validated': 'Rapport validé',
-  'report.downloaded_by_donor': 'Rapport consulté par un bailleur',
-  'user.created': 'Compte utilisateur créé',
-  'user.role_changed': 'Rôle utilisateur modifié',
-  'user.password_reset': 'Mot de passe réinitialisé',
-  'agr.stock_adjusted': 'Stock BioFerNa ajusté',
-  'export.accounting': 'Export comptable téléchargé',
-}
 
 function MonthlyChart({ months }) {
   const width = 660
@@ -81,18 +62,22 @@ export default function DashboardPage({ user, dashboard, projects, auditLogs = [
   const people = stats.beneficiaries || {}
   const budget = stats.budget || {}
   const hectares = (stats.environmentalIndicators || []).find((item) => item.unit === 'ha')
-  const canCreateProject = ['admin', 'chef_projet'].includes(user.role)
-  const canRecordFinance = canAccess(user.role, 'finance')
-  const firstPage = ['projects', 'campaigns', 'field', 'finance', 'reports'].find((page) => canAccess(user.role, page)) || 'projects'
+  // Sans utilisateur : vue d'ensemble publique, en lecture seule
+  const role = user?.role
+  const canCreateProject = ['admin', 'chef_projet'].includes(role)
+  const canRecordFinance = canAccess(role, 'finance')
+  const firstPage = ['projects', 'campaigns', 'field', 'finance', 'reports'].find((page) => canAccess(role, page)) || 'projects'
 
   return (
     <div className="page-content dashboard-page">
       <div className="welcome-strip">
         <div className="welcome-icon"><Leaf size={24} /></div>
-        <div><strong>Bonjour {user.firstName} <span>☀</span></strong><p>Votre impact grandit chaque jour. Voici le résumé de vos activités.</p></div>
+        {user
+          ? <div><strong>Bonjour {user.firstName} <span>☀</span></strong><p>Votre impact grandit chaque jour. Voici le résumé de vos activités.</p></div>
+          : <div><strong>Bienvenue sur FGC Manager</strong><p>Les résultats de la Family Green Corporation, mis à jour en temps réel.</p></div>}
         <div className="welcome-date"><CalendarDays size={15} /> Données consolidées en temps réel</div>
         <button className="button button-primary workspace-enter" onClick={() => onNavigate(firstPage)}>
-          Accéder à l’espace de travail <ArrowRight size={17} />
+          Accéder à l’espace de travail {user ? <ArrowRight size={17} /> : <LogIn size={17} />}
         </button>
       </div>
 
@@ -118,7 +103,7 @@ export default function DashboardPage({ user, dashboard, projects, auditLogs = [
             <span className="orbit-bubble bubble-two"><UsersRound size={16} /><strong>{number(people.peopleReached)}</strong><small>bénéficiaires</small></span>
             <span className="orbit-bubble bubble-three"><span className="carbon-symbol">AGR</span><strong>{compact(stats.agr?.revenue)}</strong><small>FCFA de ventes</small></span>
           </div>
-          <div className="impact-foot"><span><i className="impact-indicator" /> {(stats.environmentalIndicators || []).length} indicateur(s) environnemental(aux) suivi(s)</span>{canAccess(user.role, 'reports') && <button onClick={() => onNavigate('reports')}>Voir les indicateurs <ArrowRight size={14} /></button>}</div>
+          <div className="impact-foot"><span><i className="impact-indicator" /> {(stats.environmentalIndicators || []).length} indicateur(s) environnemental(aux) suivi(s)</span>{canAccess(role, 'reports') && <button onClick={() => onNavigate('reports')}>Voir les indicateurs <ArrowRight size={14} /></button>}</div>
         </Panel>
       </div>
 
@@ -127,18 +112,32 @@ export default function DashboardPage({ user, dashboard, projects, auditLogs = [
           <PanelHeading
             title="Projets"
             detail="Vue rapide de votre portefeuille"
-            action={<button className="text-action" onClick={() => onNavigate('projects')}>Tous les projets <ArrowRight size={15} /></button>}
+            action={user && <button className="text-action" onClick={() => onNavigate('projects')}>Tous les projets <ArrowRight size={15} /></button>}
           />
           <div className="project-progress-list">
             {projects.slice(0, 4).map((project) => (
-              <ProjectProgress key={project.id} project={project} onClick={() => onNavigate('projects')} />
+              <ProjectProgress key={project.id} project={project} onClick={user ? () => onNavigate('projects') : undefined} />
             ))}
             {projects.length === 0 && <p className="muted-note">Aucun projet pour le moment.</p>}
           </div>
           {canCreateProject && <button className="add-project-row" onClick={() => onOpenModal('project')}><Plus size={16} /> Ajouter un projet</button>}
         </Panel>
-        <Panel className="activity-feed-panel">
-          <PanelHeading title="Activité récente" detail={user.role === 'admin' ? 'Le journal des dernières actions' : 'Les points qui demandent votre attention'} />
+        {!user && (
+          <Panel className="activity-feed-panel">
+            <PanelHeading title="Présence régionale" detail="Projets et budgets par région" />
+            <div className="activity-feed">
+              {(stats.regions || []).map((item) => (
+                <div className="feed-item" key={item.region || 'none'}>
+                  <span className="feed-avatar feed-green"><MapPin size={16} /></span>
+                  <span className="feed-copy"><strong>{item.region || 'Région non précisée'}</strong><small>{item.projects} projet{item.projects > 1 ? 's' : ''}</small><em>{formatMoney(item.budget)}</em></span>
+                </div>
+              ))}
+            </div>
+            <button className="feed-footer" onClick={() => onNavigate(firstPage)}>Se connecter pour voir le détail <ArrowRight size={14} /></button>
+          </Panel>
+        )}
+        {user && <Panel className="activity-feed-panel">
+          <PanelHeading title="Activité récente" detail={role === 'admin' ? 'Le journal des dernières actions' : 'Les points qui demandent votre attention'} />
           <div className="activity-feed">
             {auditLogs.map((item) => (
               <div className="feed-item" key={item.id}>
@@ -155,14 +154,17 @@ export default function DashboardPage({ user, dashboard, projects, auditLogs = [
               </div>
             )}
           </div>
-          {canAccess(user.role, 'field') && <button className="feed-footer" onClick={() => onNavigate('field')}>Ouvrir la collecte terrain <ArrowRight size={14} /></button>}
-        </Panel>
+          {canAccess(role, 'history')
+            ? <button className="feed-footer" onClick={() => onNavigate('history')}>Voir l’historique des connexions <ArrowRight size={14} /></button>
+            : canAccess(role, 'field') && <button className="feed-footer" onClick={() => onNavigate('field')}>Ouvrir la collecte terrain <ArrowRight size={14} /></button>}
+        </Panel>}
       </div>
 
-      <div className="dashboard-footer-note">
-        <span><span className="live-dot" /> Données de l’API FGC Manager</span>
-        {canRecordFinance && <button onClick={() => onOpenModal('finance')}><Download size={15} /> Saisir une opération financière</button>}
-      </div>
+      {canRecordFinance && (
+        <div className="dashboard-footer-note">
+          <button onClick={() => onOpenModal('finance')}><Download size={15} /> Saisir une opération financière</button>
+        </div>
+      )}
     </div>
   )
 }

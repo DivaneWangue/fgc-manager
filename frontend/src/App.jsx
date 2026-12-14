@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { AlertCircle, Check, X } from 'lucide-react'
+import { AlertCircle, Check, LogIn, X } from 'lucide-react'
 import { api, downloadFile, getToken, onUnauthorized, setToken } from './api/client.js'
 import { canAccess } from './api/labels.js'
-import { emptyValue, loaders, pageResources } from './api/resources.js'
-import { ClockButton, Topbar } from './components/Layout.jsx'
+import { emptyValue, loaders, mapProject, pageResources } from './api/resources.js'
+import { Brand, ClockButton, Topbar } from './components/Layout.jsx'
 import { ActionModal } from './components/ui.jsx'
 import DashboardPage from './pages/DashboardPage.jsx'
 import { BiofernaPage, FinancePage } from './pages/FinancePages.jsx'
+import HistoryPage from './pages/HistoryPage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 import { DonorsPage, ReportsPage, SettingsPage, TeamPage } from './pages/OrganizationPages.jsx'
 import { CampaignsPage, FieldCollectionPage, ProjectDetails, ProjectsPage } from './pages/OperationsPages.jsx'
@@ -32,12 +33,16 @@ export default function App() {
   const [user, setUser] = useState(null)
   const [booting, setBooting] = useState(() => Boolean(getToken()))
   const [loginNotice, setLoginNotice] = useState('')
+  // Sans session : vue d'ensemble publique, puis formulaire de connexion à la demande
+  const [screen, setScreen] = useState('overview')
+  const [entry, setEntry] = useState('dashboard')
 
   useEffect(() => {
     onUnauthorized(() => {
       setToken(null)
       setUser(null)
       setLoginNotice('Votre session a expiré. Reconnectez-vous.')
+      setScreen('login')
     })
     if (!getToken()) return
     api('/auth/me')
@@ -57,18 +62,53 @@ export default function App() {
     }
     setToken(null)
     setLoginNotice('')
+    setScreen('overview')
     setUser(null)
   }
 
   if (booting) return <div className="boot-screen">Chargement de votre espace…</div>
+  if (!user && screen === 'overview') return <PublicOverview onEnter={() => setScreen('login')} />
   if (!user) {
-    return <LoginPage key={loginNotice} notice={loginNotice} onLogin={(me) => { setLoginNotice(''); setUser(me) }} />
+    return <LoginPage key={loginNotice} notice={loginNotice} onBack={() => { setLoginNotice(''); setScreen('overview') }} onLogin={(me) => { setLoginNotice(''); setEntry('workspace'); setUser(me) }} />
   }
-  return <Workspace key={user.id} user={user} onUserChange={setUser} onLogout={logout} />
+  return <Workspace key={user.id} user={user} initialPage={entry} onUserChange={setUser} onLogout={logout} />
 }
 
-function Workspace({ user, onUserChange, onLogout }) {
-  const [page, setPage] = useState('dashboard')
+// Vue d'ensemble consultable sans connexion (lecture seule)
+function PublicOverview({ onEnter }) {
+  const [overview, setOverview] = useState(null)
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    api('/public/overview').then(setOverview).catch((exception) => setError(exception.message))
+  }, [])
+
+  const projects = (overview?.projects || []).map((project, index) => mapProject(project, index))
+
+  return (
+    <div className="app-shell app-shell-home">
+      {!overview && !error && <div className="loading-bar" role="progressbar" aria-label="Chargement des données" />}
+      <header className="topbar">
+        <div className="topbar-page"><Brand /></div>
+        <div className="topbar-actions"><button className="button button-primary" onClick={onEnter}><LogIn size={16} /> Se connecter</button></div>
+      </header>
+      <main className="main-content">
+        <div className="main-content-inner">
+          {error && <p className="form-error" role="alert">{error}</p>}
+          <DashboardPage user={null} dashboard={overview?.dashboard} projects={projects} onNavigate={onEnter} onOpenModal={onEnter} />
+        </div>
+        <footer className="app-footer"><span>© 2026 Family Green Corporation</span><span>FGC Manager <i /> Vue publique</span></footer>
+      </main>
+      <ClockButton />
+    </div>
+  )
+}
+
+function Workspace({ user, initialPage = 'dashboard', onUserChange, onLogout }) {
+  // Après connexion par « Accéder à l'espace de travail » : première page autorisée pour le rôle
+  const [page, setPage] = useState(() => (initialPage === 'workspace'
+    ? ['projects', 'campaigns', 'field', 'finance', 'reports'].find((id) => canAccess(user.role, id)) || 'dashboard'
+    : initialPage))
   const [query, setQuery] = useState('')
   const [modal, setModal] = useState(null)
   const [selectedProject, setSelectedProject] = useState(null)
@@ -365,6 +405,8 @@ function Workspace({ user, onUserChange, onLogout }) {
         return <DonorsPage {...shared} donors={list('donors')} projects={list('projects')} reports={list('reports')} onAccess={actions.donorAccess} />
       case 'team':
         return <TeamPage {...shared} team={list('users')} onUserAction={actions.user} />
+      case 'history':
+        return <HistoryPage {...shared} team={list('users')} />
       case 'settings':
         return <SettingsPage {...shared} onSaveProfile={actions.profile} onChangePassword={actions.password} />
       default:
@@ -392,7 +434,7 @@ function Workspace({ user, onUserChange, onLogout }) {
       />
       <main className="main-content">
         <div className="main-content-inner">{renderPage()}</div>
-        <footer className="app-footer"><span>© 2026 Family Green Corporation</span><span>FGC Manager <i /> Connecté à l’API</span></footer>
+        <footer className="app-footer"><span>© 2026 Family Green Corporation</span><span>FGC Manager</span></footer>
       </main>
       {modal && <ActionModal key={modal.type} type={modal.type} initialValues={modal.initialValues} sources={sources} onClose={() => setModal(null)} onSave={(values) => saveRecord(modal.type, values)} />}
       {selectedProject && <ProjectDetails project={selectedProject} user={user} onClose={() => setSelectedProject(null)} onOpenFinance={() => { const projectId = selectedProject.id; setSelectedProject(null); openModal('finance', { projectId }) }} />}
