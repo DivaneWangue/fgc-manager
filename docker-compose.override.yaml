@@ -1,0 +1,6 @@
+# Développement local uniquement (chargé automatiquement par « docker compose ») :
+# expose PostgreSQL sur la machine pour lancer Symfony et les tests hors conteneur.
+services:
+  database:
+    ports:
+      - "127.0.0.1:55432:5432"

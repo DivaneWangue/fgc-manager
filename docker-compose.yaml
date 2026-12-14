@@ -18,18 +18,37 @@ services:
     build:
       context: ./backend
       dockerfile: Dockerfile
-    environment:
-      DB_CONNECTION: pgsql
-      DB_HOST: database
-      DB_PORT: 5432
-      DB_DATABASE: fgds
-      DB_USERNAME: fgds
-      DB_PASSWORD: ${DB_PASSWORD:-fgc_local_dev}
+    environment: &backend-env
+      APP_ENV: prod
+      APP_SECRET: ${APP_SECRET:-change_me_in_production}
+      DATABASE_URL: postgresql://fgds:${DB_PASSWORD:-fgc_local_dev}@database:5432/fgds?serverVersion=16&charset=utf8
+      MESSENGER_TRANSPORT_DSN: doctrine://default?auto_setup=0
+      MAILER_DSN: ${MAILER_DSN:-null://null}
+      MAILER_FROM: ${MAILER_FROM:-FGC Manager <no-reply@family-green.org>}
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:8080}
+      CORS_ALLOW_ORIGIN: ${CORS_ALLOW_ORIGIN:-^https?://(localhost|127\.0\.0\.1)(:[0-9]+)?$}
+      TWO_FACTOR_ENABLED: ${TWO_FACTOR_ENABLED:-true}
+    volumes:
+      - backend_storage:/var/www/html/var/storage
     depends_on:
       database:
         condition: service_healthy
     expose:
       - "9000"
+    restart: unless-stopped
+
+  # Traite les tâches de fond : emails de notification, génération des rapports PDF
+  worker:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    command: ["php", "bin/console", "messenger:consume", "async", "--time-limit=3600", "-vv"]
+    environment: *backend-env
+    volumes:
+      - backend_storage:/var/www/html/var/storage
+    depends_on:
+      database:
+        condition: service_healthy
     restart: unless-stopped
 
   frontend:
@@ -62,3 +81,4 @@ services:
 
 volumes:
   postgres_data:
+  backend_storage:
