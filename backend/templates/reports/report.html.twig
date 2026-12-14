@@ -1,0 +1,159 @@
+{# Gabarit PDF des rapports (Dompdf) : HTML et CSS simples uniquement. #}
+<!DOCTYPE html>
+<html lang="{{ app.locale|default('fr') }}">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ report.title }}</title>
+    <style>
+        @page { margin: 28px 32px; }
+        body { font-family: 'DejaVu Sans', sans-serif; font-size: 10px; color: #202b23; }
+        h1 { font-size: 18px; color: #235e39; margin: 0 0 4px; }
+        h2 { font-size: 14px; color: #2f7648; border-bottom: 2px solid #2f7648; padding-bottom: 3px; margin: 22px 0 8px; }
+        h3 { font-size: 11px; margin: 14px 0 6px; }
+        .meta { color: #78827b; margin-bottom: 14px; }
+        .badge { display: inline-block; padding: 2px 6px; border-radius: 3px; background: #edf5ef; color: #235e39; font-size: 9px; }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 8px; }
+        th { background: #edf5ef; color: #235e39; text-align: left; font-size: 9px; padding: 5px; }
+        td { border-bottom: 1px solid #e8ece8; padding: 4px 5px; }
+        .num { text-align: right; white-space: nowrap; }
+        .kpis td { border: 1px solid #e8ece8; text-align: center; padding: 8px; }
+        .kpis strong { display: block; font-size: 14px; color: #235e39; }
+        .negative { color: #b0413e; }
+        .footer { margin-top: 20px; color: #78827b; font-size: 8px; text-align: center; }
+    </style>
+</head>
+<body>
+    <h1>{{ report.title }}</h1>
+    <div class="meta">
+        Family Green Corporation — FGC Manager<br>
+        {{ 'report.period'|trans }} : {{ periodStart|date('d/m/Y') }} – {{ periodEnd|date('d/m/Y') }}
+        · {{ ('report.type.' ~ report.type.value)|trans }}
+        · {{ 'report.generated_at'|trans }} {{ generatedAt|date('d/m/Y H:i') }}
+        {% if report.status.value == 'validated' %}<span class="badge">{{ 'report.validated'|trans }}</span>{% endif %}
+    </div>
+
+    {% if reach is defined %}
+        <table class="kpis">
+            <tr>
+                <td><strong>{{ reach.peopleReached|number_format(0, ',', ' ') }}</strong>{{ 'report.people_reached'|trans }}</td>
+                <td><strong>{{ reach.womenShare }} %</strong>{{ 'report.women'|trans }}</td>
+                <td><strong>{{ reach.youthShare }} %</strong>{{ 'report.youth'|trans }}</td>
+                <td><strong>{{ reach.sessions }}</strong>{{ 'report.sessions'|trans }}</td>
+                <td><strong>{{ reach.regionsCovered }}</strong>{{ 'report.regions'|trans }}</td>
+            </tr>
+        </table>
+    {% endif %}
+
+    {% for section in projects %}
+        {% set project = section.project %}
+        <h2>{{ project.code }} — {{ project.title }}</h2>
+        <div class="meta">
+            {{ project.region ?? '—' }}
+            {% if project.donor %} · {{ 'report.donor'|trans }} : {{ project.donor.name }}{% endif %}
+            · {{ project.startDate|date('d/m/Y') }} – {{ project.endDate|date('d/m/Y') }}
+            · {{ ('project.status.' ~ project.status.value)|trans }}
+        </div>
+
+        {% if section.activities is defined %}
+            <h3>{{ 'report.activities'|trans }}</h3>
+            {% if section.activities is empty %}<p>{{ 'report.none'|trans }}</p>{% else %}
+            <table>
+                <tr><th>{{ 'report.activity'|trans }}</th><th>{{ 'report.responsible'|trans }}</th><th>{{ 'report.status'|trans }}</th><th class="num">{{ 'report.progress'|trans }}</th></tr>
+                {% for activity in section.activities %}
+                    <tr>
+                        <td>{{ activity.title }}</td>
+                        <td>{{ activity.responsible ? activity.responsible.fullName : '—' }}</td>
+                        <td>{{ ('activity.status.' ~ activity.status.value)|trans }}</td>
+                        <td class="num">{{ activity.progress }} %</td>
+                    </tr>
+                {% endfor %}
+            </table>
+            {% endif %}
+
+            <h3>{{ 'report.sessions'|trans }}</h3>
+            {% if section.sessions is empty %}<p>{{ 'report.none'|trans }}</p>{% else %}
+            <table>
+                <tr><th>{{ 'report.date'|trans }}</th><th>{{ 'report.location'|trans }}</th><th>{{ 'report.theme'|trans }}</th><th class="num">{{ 'report.participants'|trans }}</th></tr>
+                {% for session in section.sessions %}
+                    <tr>
+                        <td>{{ session.date|date('d/m/Y') }}</td>
+                        <td>{{ session.location }}</td>
+                        <td>{{ session.theme ?? '—' }}</td>
+                        <td class="num">{{ session.participantsCount }}</td>
+                    </tr>
+                {% endfor %}
+            </table>
+            {% endif %}
+
+            {% if section.indicators is not empty %}
+                <h3>{{ 'report.indicators'|trans }}</h3>
+                <table>
+                    <tr><th>{{ 'report.indicator'|trans }}</th><th class="num">{{ 'report.target'|trans }}</th><th class="num">{{ 'report.achieved'|trans }}</th></tr>
+                    {% for indicator in section.indicators %}
+                        <tr>
+                            <td>{{ indicator.name }}</td>
+                            <td class="num">{{ indicator.targetValue|number_format(2, ',', ' ') }} {{ indicator.unit }}</td>
+                            <td class="num">{{ indicator.achievedValue|number_format(2, ',', ' ') }} {{ indicator.unit }}</td>
+                        </tr>
+                    {% endfor %}
+                </table>
+            {% endif %}
+        {% endif %}
+
+        {% if section.budget is defined %}
+            {% set currency = section.budget.project.currency %}
+            <h3>{{ 'report.budget'|trans }}</h3>
+            <table>
+                <tr><th>{{ 'report.budget_line'|trans }}</th><th class="num">{{ 'report.planned'|trans }}</th><th class="num">{{ 'report.realized'|trans }}</th><th class="num">{{ 'report.variance'|trans }}</th><th class="num">%</th></tr>
+                {% for line in section.budget.lines %}
+                    <tr>
+                        <td>{{ line.category }}</td>
+                        <td class="num">{{ line.planned|number_format(0, ',', ' ') }}</td>
+                        <td class="num">{{ line.realized|number_format(0, ',', ' ') }}</td>
+                        <td class="num {{ line.variance < 0 ? 'negative' }}">{{ line.variance|number_format(0, ',', ' ') }}</td>
+                        <td class="num">{{ line.consumptionRate }} %</td>
+                    </tr>
+                {% endfor %}
+                <tr>
+                    <th>{{ 'report.total'|trans }} ({{ currency }})</th>
+                    <th class="num">{{ section.budget.project.planned|number_format(0, ',', ' ') }}</th>
+                    <th class="num">{{ section.budget.project.realized|number_format(0, ',', ' ') }}</th>
+                    <th class="num">{{ section.budget.project.variance|number_format(0, ',', ' ') }}</th>
+                    <th class="num">{{ section.budget.project.consumptionRate }} %</th>
+                </tr>
+            </table>
+
+            <h3>{{ 'report.period_expenses'|trans }} — {{ section.periodSpent|number_format(0, ',', ' ') }} {{ currency }}</h3>
+            {% if section.expenses is empty %}<p>{{ 'report.none'|trans }}</p>{% else %}
+            <table>
+                <tr><th>{{ 'report.date'|trans }}</th><th>{{ 'report.label'|trans }}</th><th>{{ 'report.budget_line'|trans }}</th><th class="num">{{ 'report.amount'|trans }}</th></tr>
+                {% for expense in section.expenses %}
+                    <tr>
+                        <td>{{ expense.date|date('d/m/Y') }}</td>
+                        <td>{{ expense.label }}</td>
+                        <td>{{ expense.budgetLine.category }}</td>
+                        <td class="num">{{ expense.amount|number_format(0, ',', ' ') }}</td>
+                    </tr>
+                {% endfor %}
+            </table>
+            {% endif %}
+
+            <h3>{{ 'report.period_revenues'|trans }} — {{ section.periodRevenue|number_format(0, ',', ' ') }} {{ currency }}</h3>
+            {% if section.revenues is empty %}<p>{{ 'report.none'|trans }}</p>{% else %}
+            <table>
+                <tr><th>{{ 'report.date'|trans }}</th><th>{{ 'report.source'|trans }}</th><th class="num">{{ 'report.amount'|trans }}</th></tr>
+                {% for revenue in section.revenues %}
+                    <tr>
+                        <td>{{ revenue.date|date('d/m/Y') }}</td>
+                        <td>{{ revenue.source }}</td>
+                        <td class="num">{{ revenue.amount|number_format(0, ',', ' ') }}</td>
+                    </tr>
+                {% endfor %}
+            </table>
+            {% endif %}
+        {% endif %}
+    {% endfor %}
+
+    <div class="footer">{{ 'report.footer'|trans }}</div>
+</body>
+</html>

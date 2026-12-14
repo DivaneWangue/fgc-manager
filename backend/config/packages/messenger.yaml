@@ -1,0 +1,23 @@
+# yaml-language-server: $schema=../schema.json
+# Tâches asynchrones : envoi des notifications et génération des rapports PDF
+messenger:
+    failure_transport: failed
+
+    transports:
+        async:
+            dsn: '%env(MESSENGER_TRANSPORT_DSN)%'
+            retry_strategy:
+                max_retries: 3
+                multiplier: 2
+        failed: 'doctrine://default?queue_name=failed'
+
+    routing:
+        Symfony\Component\Mailer\Messenger\SendEmailMessage: async
+        App\Shared\Notification\Message\SendNotificationEmail: async
+        App\Reporting\Message\GenerateReport: async
+
+when@test:
+    messenger:
+        transports:
+            # Les messages sont gardés en mémoire : les tests les inspectent sans les envoyer
+            async: 'in-memory://'

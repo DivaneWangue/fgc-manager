@@ -1,4 +1,6 @@
 .git
-.env
+.env.local
+.env.*.local
 vendor
-storage/logs/*
+var
+.phpunit.cache

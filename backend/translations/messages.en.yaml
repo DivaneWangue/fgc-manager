@@ -1,0 +1,159 @@
+# API, email and PDF report messages (English)
+
+error.validation: "Some of the submitted data is invalid."
+error.forbidden: "You do not have permission to perform this action."
+error.unauthenticated: "You must be signed in."
+error.not_found: "%resource% not found."
+error.not_found_generic: "Resource not found."
+error.method_not_allowed: "Method not allowed."
+error.unsupported_format: "Unsupported request format (JSON expected)."
+error.bad_request: "Invalid request."
+error.internal: "An unexpected error occurred. Please try again later."
+error.invalid_period: "The start date must be before the end date."
+error.invalid_date: "Invalid date: \"%value%\" (expected format: YYYY-MM-DD)."
+error.reference_not_found: "No item matches %field% = %id%."
+
+auth.invalid_credentials: "Incorrect email or password."
+auth.account_disabled: "This account is disabled. Please contact the administrator."
+auth.too_many_attempts: "Too many attempts. Please try again in a few minutes."
+auth.invalid_token: "Session expired or invalid token. Please sign in again."
+auth.invalid_code: "Invalid or expired verification code."
+auth.invalid_current_password: "The current password is incorrect."
+auth.password_unchanged: "The new password must be different from the current one."
+auth.password_change_required: "You must replace your temporary password first."
+
+user.email_taken: "An account already exists with the address %email%."
+donor.email_required: "Enter the donor's email address before granting access."
+user.cannot_demote_self: "You cannot remove your own administrator role."
+user.cannot_disable_self: "You cannot disable your own account."
+
+project.invalid_dates: "The end date must be after the start date."
+project.invalid_transition: "Status change not allowed: %from% → %to%."
+project.open_activities: "The project cannot be completed: %count% activity(ies) are still open."
+project.has_validated_expenses: "This project has validated expenses: it cannot be deleted, only archived."
+project.manager_admin_only: "Only the administrator can assign a project manager."
+project.invalid_manager: "The manager must be a project manager or an administrator."
+project.status.planned: "Planned"
+project.status.in_progress: "In progress"
+project.status.completed: "Completed"
+project.status.suspended: "Suspended"
+axis.duplicate: "This strategic axis already exists."
+
+activity.invalid_dates: "The planned end date must be after the start date."
+activity.field_agent_limited: "As a field agent, you can only update progress, status and actual dates."
+activity.status.planned: "Planned"
+activity.status.in_progress: "In progress"
+activity.status.completed: "Completed"
+activity.status.cancelled: "Cancelled"
+
+budget.duplicate_category: "The budget line \"%category%\" already exists for this project."
+budget.exceeds_total: "The sum of budget lines (%total%) exceeds the project's total budget (%budget%)."
+budget.line_has_expenses: "This budget line has expenses: it cannot be deleted."
+expense.line_not_in_project: "The budget line does not belong to this project."
+expense.activity_not_in_project: "The activity does not belong to this project."
+expense.project_immutable: "An expense's project cannot be changed."
+expense.receipt_required: "Attach a receipt before submitting the expense."
+expense.receipt_mismatch: "This receipt does not belong to this expense."
+expense.reason_required: "Please give the reason for rejection."
+expense.invalid_transition: "This action is not possible on an expense with status \"%status%\"."
+expense.only_draft_deletable: "Only a draft expense can be deleted."
+
+agr.insufficient_stock: "Insufficient stock: only %available% %unit% available."
+agr.no_stock: "This product has no stock record."
+agr.inactive_product: "This product is inactive or not found."
+agr.duplicate_product: "A product with this name already exists."
+
+attachment.file_required: "No file received (field \"file\")."
+attachment.upload_failed: "The file upload failed."
+attachment.invalid_type: "File type not accepted. Allowed formats: %types%."
+attachment.too_large: "File too large (maximum %max%)."
+attachment.invalid_entity: "Invalid item type for an attachment."
+attachment.receipt_locked: "The receipt of a submitted or validated expense cannot be deleted."
+
+report.project_required: "Choose a project for this type of report."
+report.consolidated_without_project: "A consolidated report covers all projects: do not choose a project."
+report.not_ready: "The report is not ready yet."
+report.already_validated: "This report has already been validated."
+report.export_financial_only: "The spreadsheet export is available for financial and consolidated reports."
+report.default_title.activity: "Activity report %project% — %from% to %to%"
+report.default_title.financial: "Financial report %project% — %from% to %to%"
+report.default_title.consolidated: "FGC consolidated report — %from% to %to%"
+report.type.activity: "Activity report"
+report.type.financial: "Financial report"
+report.type.consolidated: "Consolidated report"
+report.period: "Period"
+report.generated_at: "generated on"
+report.validated: "Validated"
+report.people_reached: "people reached"
+report.women: "women"
+report.youth: "youth"
+report.sessions: "Sessions"
+report.regions: "regions covered"
+report.donor: "Donor"
+report.activities: "Activities"
+report.activity: "Activity"
+report.responsible: "Responsible"
+report.status: "Status"
+report.progress: "Progress"
+report.none: "Nothing for this period."
+report.date: "Date"
+report.location: "Location"
+report.theme: "Theme"
+report.participants: "Participants"
+report.indicators: "Indicators"
+report.indicator: "Indicator"
+report.target: "Target"
+report.achieved: "Achieved"
+report.budget: "Budget execution (validated expenses)"
+report.budget_line: "Budget line"
+report.planned: "Planned"
+report.realized: "Actual"
+report.variance: "Variance"
+report.total: "Total"
+report.period_expenses: "Validated expenses for the period"
+report.period_revenues: "Revenue for the period"
+report.label: "Description"
+report.amount: "Amount"
+report.source: "Source"
+report.footer: "Family Green Corporation — document generated by FGC Manager"
+
+sync.activity_forbidden: "Activity not found or not allowed for this account."
+sync.conflict_closed: "This conflict has already been resolved."
+sync.entity_deleted: "The item has been deleted in the meantime."
+sync.invalid_choice: "Choose \"server\" or \"client\"."
+
+notification.expense_submitted.title: "Expense awaiting approval"
+notification.expense_submitted.message: "\"%label%\" (%amount%) was submitted on project %project% and awaits your approval."
+notification.expense_validated.title: "Expense approved"
+notification.expense_validated.message: "Your expense \"%label%\" (%amount%) has been approved."
+notification.expense_rejected.title: "Expense rejected"
+notification.expense_rejected.message: "Your expense \"%label%\" (%amount%) was rejected. Reason: %reason%"
+notification.stock_low.title: "Low stock: %product%"
+notification.stock_low.message: "%product% stock is down to %quantity% %unit%, below the alert threshold (%threshold% %unit%)."
+notification.report_validated.title: "New report available"
+notification.report_validated.message: "The report \"%title%\" is available in your donor space."
+notification.sync_conflict.title: "Synchronisation conflict"
+notification.sync_conflict.message: "The session of %date% in %location% was changed both online and offline. Choose which version to keep."
+
+email.account_created.subject: "Your FGC Manager access"
+email.account_created.body: |
+    Hello %name%,
+
+    An FGC Manager account has been created for you.
+
+    Address: %url%
+    Login: %email%
+    Temporary password: %password%
+
+    You will be asked to choose a new password when you first sign in.
+
+    Family Green Corporation
+email.two_factor.subject: "Your FGC Manager sign-in code"
+email.two_factor.body: |
+    Hello %name%,
+
+    Your verification code is: %code%
+
+    It is valid for 10 minutes. If you did not try to sign in, please alert the administrator.
+
+    Family Green Corporation

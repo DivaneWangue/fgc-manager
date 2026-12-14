@@ -1,0 +1,28 @@
+# yaml-language-server: $schema=../schema.json
+# Circuit de validation des dépenses (cahier des charges § 4.3)
+workflow:
+    workflows:
+        expense:
+            type: state_machine
+            audit_trail:
+                enabled: true
+            marking_store:
+                type: method
+                property: status
+            supports:
+                - App\Finance\Entity\Expense
+            initial_marking: draft
+            places: [draft, submitted, validated, rejected]
+            transitions:
+                submit:
+                    from: draft
+                    to: submitted
+                validate:
+                    from: submitted
+                    to: validated
+                reject:
+                    from: submitted
+                    to: rejected
+                reopen:
+                    from: rejected
+                    to: draft

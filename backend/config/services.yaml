@@ -1,0 +1,31 @@
+# yaml-language-server: $schema=../vendor/symfony/dependency-injection/Loader/schema/services.schema.json
+parameters:
+    # Bloque l'enregistrement si la somme des lignes budgétaires dépasse le budget du projet (§ 4.1)
+    app.budget_lines_strict: '%env(bool:BUDGET_LINES_STRICT)%'
+    # Double authentification par email pour les administrateurs et financiers (§ 4.8)
+    app.two_factor_enabled: '%env(bool:TWO_FACTOR_ENABLED)%'
+    # Durée de validité des jetons d'accès, en heures
+    app.token_ttl_hours: '%env(int:API_TOKEN_TTL_HOURS)%'
+    # Dossier de stockage des pièces jointes (à remplacer par un stockage S3 en production)
+    app.storage_dir: '%env(resolve:STORAGE_DIR)%'
+    app.frontend_url: '%env(FRONTEND_URL)%'
+
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+        bind:
+            bool $budgetLinesStrict: '%app.budget_lines_strict%'
+            bool $twoFactorEnabled: '%app.two_factor_enabled%'
+            int $tokenTtlHours: '%app.token_ttl_hours%'
+            string $storageDir: '%app.storage_dir%'
+            string $frontendUrl: '%app.frontend_url%'
+
+    App\:
+        resource: '../src/'
+        exclude:
+            - '../src/Kernel.php'
+            - '../src/*/Entity/'
+            - '../src/Shared/*/Entity/'
+            - '../src/*/Dto/'
+            - '../src/Shared/*/Dto/'

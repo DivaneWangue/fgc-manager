@@ -1,0 +1,67 @@
+<?php
+
+namespace App\Tests\Functional;
+
+final class AuthTest extends ApiTestCase
+{
+    public function testLoginReturnsATokenAndProfile(): void
+    {
+        $data = $this->api('POST', '/api/v1/auth/login', body: ['email' => self::MANAGER, 'password' => 'FgcDemo2026!']);
+
+        $this->assertStatus(200);
+        self::assertSame(64, \strlen($data['token']));
+        self::assertSame('chef_projet', $data['user']['role']);
+
+        $me = $this->api('GET', '/api/v1/auth/me', self::MANAGER);
+        self::assertSame('Jean-Pierre', $me['firstName']);
+    }
+
+    public function testWrongPasswordIsRejected(): void
+    {
+        $data = $this->api('POST', '/api/v1/auth/login', body: ['email' => self::MANAGER, 'password' => 'wrong']);
+
+        $this->assertStatus(401);
+        self::assertSame('auth.invalid_credentials', $data['error']['code']);
+    }
+
+    public function testApiRequiresAToken(): void
+    {
+        $this->api('GET', '/api/v1/projects');
+        $this->assertStatus(401);
+
+        $this->client->jsonRequest('GET', '/api/v1/projects', [], ['HTTP_AUTHORIZATION' => 'Bearer invalid']);
+        $this->assertStatus(401);
+    }
+
+    public function testErrorsAreTranslatedInTheUserLanguage(): void
+    {
+        $this->api('PATCH', '/api/v1/auth/me', self::MANAGER, ['locale' => 'en']);
+        $data = $this->api('POST', '/api/v1/projects/999999/status', self::MANAGER, ['status' => 'completed']);
+
+        $this->assertStatus(404);
+        self::assertSame('Resource not found.', $data['error']['message']);
+    }
+
+    public function testLogoutRevokesTheToken(): void
+    {
+        $token = $this->token(self::ACCOUNTANT);
+        $this->api('POST', '/api/v1/auth/logout', self::ACCOUNTANT);
+        $this->assertStatus(204);
+
+        $this->client->jsonRequest('GET', '/api/v1/auth/me', [], ['HTTP_AUTHORIZATION' => 'Bearer '.$token]);
+        $this->assertStatus(401);
+    }
+
+    public function testOnlyAdminManagesUsers(): void
+    {
+        $this->api('GET', '/api/v1/users', self::MANAGER);
+        $this->assertStatus(403);
+
+        $created = $this->api('POST', '/api/v1/users', self::ADMIN, [
+            'firstName' => 'Nadia', 'lastName' => 'Bella', 'email' => 'n.bella@family-green.org', 'role' => 'animateur',
+        ]);
+        $this->assertStatus(201);
+        self::assertTrue($created['mustChangePassword']);
+        self::assertQueuedEmailCount(1);
+    }
+}

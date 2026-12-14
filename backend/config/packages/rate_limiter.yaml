@@ -1,0 +1,20 @@
+# yaml-language-server: $schema=../schema.json
+# Limite les tentatives de connexion et de vérification 2FA
+rate_limiter:
+    limiters:
+        login:
+            policy: sliding_window
+            limit: 5
+            interval: '1 minute'
+        two_factor:
+            policy: fixed_window
+            limit: 5
+            interval: '10 minutes'
+
+when@test:
+    rate_limiter:
+        limiters:
+            login:
+                policy: sliding_window
+                limit: 1000
+                interval: '1 minute'

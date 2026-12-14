@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=../schema.json
+framework:
+    secret: '%env(APP_SECRET)%'
+    default_locale: fr
+    enabled_locales: [fr, en]
+
+when@test:
+    framework:
+        test: true

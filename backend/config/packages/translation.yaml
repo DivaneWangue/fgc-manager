@@ -1,0 +1,5 @@
+# yaml-language-server: $schema=../schema.json
+# Interface bilingue français / anglais
+translation:
+    default_path: '%kernel.project_dir%/translations'
+    fallbacks: ['fr']

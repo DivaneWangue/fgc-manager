@@ -1,0 +1,18 @@
+# Documentation OpenAPI de l'API (livrable § 10) : /api/doc et /api/doc.json
+nelmio_api_doc:
+    documentation:
+        info:
+            title: FGC Manager API
+            description: API REST du Family Green Digital System (FGC Manager)
+            version: 1.0.0
+        components:
+            securitySchemes:
+                Bearer:
+                    type: http
+                    scheme: bearer
+        security:
+            - Bearer: []
+    areas:
+        default:
+            path_patterns:
+                - ^/api/v1

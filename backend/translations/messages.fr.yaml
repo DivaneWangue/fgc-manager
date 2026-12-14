@@ -1,0 +1,171 @@
+# Messages de l'API, des emails et des rapports PDF (français, langue par défaut)
+
+# Erreurs générales
+error.validation: "Certaines données envoyées ne sont pas valides."
+error.forbidden: "Vous n'avez pas les droits nécessaires pour cette action."
+error.unauthenticated: "Vous devez être connecté."
+error.not_found: "%resource% introuvable."
+error.not_found_generic: "Ressource introuvable."
+error.method_not_allowed: "Méthode non autorisée."
+error.unsupported_format: "Format de requête non pris en charge (JSON attendu)."
+error.bad_request: "Requête invalide."
+error.internal: "Une erreur inattendue est survenue. Réessayez plus tard."
+error.invalid_period: "La date de début doit précéder la date de fin."
+error.invalid_date: "Date invalide : « %value% » (format attendu : AAAA-MM-JJ)."
+error.reference_not_found: "Aucun élément ne correspond à %field% = %id%."
+
+# Authentification
+auth.invalid_credentials: "Email ou mot de passe incorrect."
+auth.account_disabled: "Ce compte est désactivé. Contactez l'administrateur."
+auth.too_many_attempts: "Trop de tentatives. Réessayez dans quelques minutes."
+auth.invalid_token: "Session expirée ou jeton invalide. Reconnectez-vous."
+auth.invalid_code: "Code de vérification invalide ou expiré."
+auth.invalid_current_password: "Le mot de passe actuel est incorrect."
+auth.password_unchanged: "Le nouveau mot de passe doit être différent de l'actuel."
+auth.password_change_required: "Vous devez d'abord remplacer votre mot de passe temporaire."
+
+# Utilisateurs
+user.email_taken: "Un compte existe déjà avec l'adresse %email%."
+donor.email_required: "Renseignez l'adresse email du bailleur avant d'ouvrir son accès."
+user.cannot_demote_self: "Vous ne pouvez pas retirer votre propre rôle d'administrateur."
+user.cannot_disable_self: "Vous ne pouvez pas désactiver votre propre compte."
+
+# Projets
+project.invalid_dates: "La date de fin doit être postérieure à la date de début."
+project.invalid_transition: "Changement de statut impossible : %from% → %to%."
+project.open_activities: "Le projet ne peut pas être terminé : %count% activité(s) ne sont pas clôturées."
+project.has_validated_expenses: "Ce projet a des dépenses validées : il ne peut pas être supprimé, seulement archivé."
+project.manager_admin_only: "Seul l'administrateur peut désigner le responsable d'un projet."
+project.invalid_manager: "Le responsable doit être un chef de projet ou un administrateur."
+project.status.planned: "Planifié"
+project.status.in_progress: "En cours"
+project.status.completed: "Terminé"
+project.status.suspended: "Suspendu"
+axis.duplicate: "Cet axe stratégique existe déjà."
+
+# Activités
+activity.invalid_dates: "La date de fin prévue doit être postérieure à la date de début."
+activity.field_agent_limited: "En tant qu'animateur, vous pouvez seulement mettre à jour l'avancement, le statut et les dates réelles."
+activity.status.planned: "Planifiée"
+activity.status.in_progress: "En cours"
+activity.status.completed: "Terminée"
+activity.status.cancelled: "Annulée"
+
+# Budget et dépenses
+budget.duplicate_category: "La ligne budgétaire « %category% » existe déjà pour ce projet."
+budget.exceeds_total: "La somme des lignes budgétaires (%total%) dépasse le budget total du projet (%budget%)."
+budget.line_has_expenses: "Cette ligne budgétaire a des dépenses : elle ne peut pas être supprimée."
+expense.line_not_in_project: "La ligne budgétaire n'appartient pas à ce projet."
+expense.activity_not_in_project: "L'activité n'appartient pas à ce projet."
+expense.project_immutable: "Le projet d'une dépense ne peut pas être changé."
+expense.receipt_required: "Joignez un justificatif avant de soumettre la dépense."
+expense.receipt_mismatch: "Ce justificatif ne correspond pas à cette dépense."
+expense.reason_required: "Indiquez le motif du rejet."
+expense.invalid_transition: "Action impossible sur une dépense au statut « %status% »."
+expense.only_draft_deletable: "Seule une dépense en brouillon peut être supprimée."
+
+# AGR
+agr.insufficient_stock: "Stock insuffisant : seulement %available% %unit% disponibles."
+agr.no_stock: "Ce produit n'a pas de stock associé."
+agr.inactive_product: "Ce produit est inactif ou introuvable."
+agr.duplicate_product: "Un produit porte déjà ce nom."
+
+# Pièces jointes
+attachment.file_required: "Aucun fichier reçu (champ « file »)."
+attachment.upload_failed: "L'envoi du fichier a échoué."
+attachment.invalid_type: "Type de fichier non accepté. Formats autorisés : %types%."
+attachment.too_large: "Fichier trop volumineux (maximum %max%)."
+attachment.invalid_entity: "Type d'élément invalide pour une pièce jointe."
+attachment.receipt_locked: "Le justificatif d'une dépense soumise ou validée ne peut pas être supprimé."
+
+# Rapports
+report.project_required: "Choisissez un projet pour ce type de rapport."
+report.consolidated_without_project: "Un rapport consolidé couvre tous les projets : ne choisissez pas de projet."
+report.not_ready: "Le rapport n'est pas encore prêt."
+report.already_validated: "Ce rapport est déjà validé."
+report.export_financial_only: "L'export tableur est disponible pour les rapports financiers et consolidés."
+report.default_title.activity: "Rapport d'activité %project% — %from% au %to%"
+report.default_title.financial: "Rapport financier %project% — %from% au %to%"
+report.default_title.consolidated: "Rapport consolidé FGC — %from% au %to%"
+report.type.activity: "Rapport d'activité"
+report.type.financial: "Rapport financier"
+report.type.consolidated: "Rapport consolidé"
+report.period: "Période"
+report.generated_at: "généré le"
+report.validated: "Validé"
+report.people_reached: "personnes touchées"
+report.women: "femmes"
+report.youth: "jeunes"
+report.sessions: "Sessions"
+report.regions: "régions couvertes"
+report.donor: "Bailleur"
+report.activities: "Activités"
+report.activity: "Activité"
+report.responsible: "Responsable"
+report.status: "Statut"
+report.progress: "Avancement"
+report.none: "Aucun élément sur la période."
+report.date: "Date"
+report.location: "Lieu"
+report.theme: "Thème"
+report.participants: "Participants"
+report.indicators: "Indicateurs"
+report.indicator: "Indicateur"
+report.target: "Cible"
+report.achieved: "Réalisé"
+report.budget: "Exécution budgétaire (dépenses validées)"
+report.budget_line: "Ligne budgétaire"
+report.planned: "Prévu"
+report.realized: "Réalisé"
+report.variance: "Écart"
+report.total: "Total"
+report.period_expenses: "Dépenses validées de la période"
+report.period_revenues: "Recettes de la période"
+report.label: "Libellé"
+report.amount: "Montant"
+report.source: "Source"
+report.footer: "Family Green Corporation — document généré par FGC Manager"
+
+# Synchronisation mobile
+sync.activity_forbidden: "Activité introuvable ou non autorisée pour ce compte."
+sync.conflict_closed: "Ce conflit a déjà été arbitré."
+sync.entity_deleted: "L'élément concerné a été supprimé entre-temps."
+sync.invalid_choice: "Choisissez « server » ou « client »."
+
+# Notifications
+notification.expense_submitted.title: "Dépense à valider"
+notification.expense_submitted.message: "« %label% » (%amount%) a été soumise sur le projet %project% et attend votre validation."
+notification.expense_validated.title: "Dépense validée"
+notification.expense_validated.message: "Votre dépense « %label% » (%amount%) a été validée."
+notification.expense_rejected.title: "Dépense rejetée"
+notification.expense_rejected.message: "Votre dépense « %label% » (%amount%) a été rejetée. Motif : %reason%"
+notification.stock_low.title: "Stock bas : %product%"
+notification.stock_low.message: "Le stock de %product% est passé à %quantity% %unit%, sous le seuil d'alerte (%threshold% %unit%)."
+notification.report_validated.title: "Nouveau rapport disponible"
+notification.report_validated.message: "Le rapport « %title% » est disponible dans votre espace bailleur."
+notification.sync_conflict.title: "Conflit de synchronisation"
+notification.sync_conflict.message: "La session du %date% à %location% a été modifiée en ligne et hors connexion. Choisissez la version à conserver."
+
+# Emails de compte
+email.account_created.subject: "Votre accès à FGC Manager"
+email.account_created.body: |
+    Bonjour %name%,
+
+    Un compte FGC Manager a été créé pour vous.
+
+    Adresse : %url%
+    Identifiant : %email%
+    Mot de passe temporaire : %password%
+
+    Vous devrez choisir un nouveau mot de passe à la première connexion.
+
+    Family Green Corporation
+email.two_factor.subject: "Votre code de connexion FGC Manager"
+email.two_factor.body: |
+    Bonjour %name%,
+
+    Votre code de vérification est : %code%
+
+    Il est valable 10 minutes. Si vous n'êtes pas à l'origine de cette connexion, prévenez l'administrateur.
+
+    Family Green Corporation
