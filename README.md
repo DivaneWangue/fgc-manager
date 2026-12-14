@@ -1,16 +1,29 @@
-# React + Vite
+# FGC Manager
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Architecture de départ du Family Green Digital System (FGDS).
 
-Currently, two official plugins are available:
+## Structure
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- `backend/` : socle Laravel/PHP-FPM et organisation des domaines métier.
+- `frontend/` : application web React/Vite, ses dépendances et sa configuration Docker.
+- `mobile/` : client mobile React/Vite indépendant, prévu pour évoluer en PWA.
+- `nginx/` : reverse proxy vers le web, le mobile et l'API PHP.
+- `docker-compose.yaml` : services web, mobile, backend et PostgreSQL.
 
-## React Compiler
+## Démarrage local
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Prérequis : Docker Desktop avec Docker Compose.
 
-## Expanding the ESLint configuration
+```powershell
+docker compose up --build
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+- Web : http://localhost:8080
+- Mobile : http://localhost:8080/mobile/
+- API : http://localhost:8080/api/
+
+Le mot de passe PostgreSQL par défaut est réservé au développement local. Le
+remplacer via la variable `DB_PASSWORD` avant tout déploiement.
+
+Cette étape met en place l'architecture et les conteneurs. L'API Laravel, les
+fonctionnalités métier et le mode hors connexion ne sont pas encore implémentés.
