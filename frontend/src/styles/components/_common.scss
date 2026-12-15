@@ -163,21 +163,6 @@
   position: relative;
 }
 
-.notification-button {
-  position: relative;
-}
-
-.notification-dot {
-  position: absolute;
-  top: 5px;
-  right: 5px;
-  width: 7px;
-  height: 7px;
-  background: #ed946e;
-  border: 1.5px solid white;
-  border-radius: 50%;
-  pointer-events: none;
-}
 
 .profile-button {
   display: flex;
@@ -238,44 +223,6 @@
   cursor: pointer;
 }
 
-.notification-item {
-  display: flex;
-  gap: 10px;
-  padding: 12px 8px;
-  border-bottom: 1px solid #f1f3f1;
-}
-
-.notification-mark {
-  width: 8px;
-  height: 8px;
-  flex: 0 0 auto;
-  margin: 5px 0 0 1px;
-  border-radius: 50%;
-}
-
-.mark-orange {
-  background: #e8a267;
-}
-
-.mark-green {
-  background: #68a476;
-}
-
-.notification-item {
-  strong {
-    font-size: 13px;
-  }
-  p {
-    margin: 4px 0;
-    color: #737e75;
-    font-size: 13px;
-    line-height: 1.4;
-  }
-  small {
-    color: #a0a9a1;
-    font-size: 12px;
-  }
-}
 
 .popover-footer {
   display: flex;
@@ -468,7 +415,7 @@
   white-space: nowrap;
 }
 
-.text-action:hover, .report-view-button:hover, .feed-footer:hover, .budget-footer:hover {
+.text-action:hover, .report-view-button:hover, .budget-footer:hover {
   color: #1d5934;
 }
 
@@ -633,6 +580,12 @@
   border-radius: 50%;
 }
 
+.avatar-photo {
+  display: inline-block;
+  object-fit: cover;
+  background: #eef3ec;
+}
+
 .avatar-small {
   width: 33px;
   height: 33px;
@@ -717,4 +670,75 @@
     color: #879189;
     font-size: 14px;
   }
+}
+
+// Champ « Photo de profil » des formulaires (création et modification d'un membre)
+.photo-field {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 0 2px;
+}
+
+.photo-field-preview {
+  display: grid;
+  width: 72px;
+  height: 72px;
+  flex: 0 0 auto;
+  place-items: center;
+  overflow: hidden;
+  color: #7c9a82;
+  background: #f1f5ef;
+  border: 1px dashed #c6d6c4;
+  border-radius: 50%;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.photo-field-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+
+  small {
+    flex-basis: 100%;
+    color: var(--muted, #7a857c);
+    font-size: 12px;
+    font-weight: 500;
+  }
+}
+
+.photo-field-button {
+  padding: 8px 14px;
+  color: var(--green, #2f6b3f);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  background: #eef5ec;
+  border: 1px solid #cfe0cb;
+  border-radius: 9px;
+
+  &:hover {
+    background: #e3efe0;
+  }
+}
+
+.photo-field-remove {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0;
+  color: #b0564f;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  background: none;
+  border: 0;
 }

@@ -76,7 +76,7 @@ export default function HistoryPage({ team = [], query }) {
           <thead><tr><th>Utilisateur</th><th>Action</th><th>Date et heure</th><th>Adresse IP</th></tr></thead>
           <tbody>{rows.map((item) => (
             <tr key={item.id}>
-              <td><div className="table-project"><Avatar initials={item.user?.initials || 'FGC'} color={item.action === 'auth.donor_login' ? 'pink' : 'green'} /><span><strong>{item.user?.fullName || 'Système'}</strong><small>{describe(item)}</small></span></div></td>
+              <td><div className="table-project"><Avatar initials={item.user?.initials || 'FGC'} src={item.user?.avatar} color={item.action === 'auth.donor_login' ? 'pink' : 'green'} /><span><strong>{item.user?.fullName || 'Système'}</strong><small>{describe(item)}</small></span></div></td>
               <td><span className="type-chip">{auditLabels[item.action] || item.action}</span></td>
               <td>{formatDateTime(item.createdAt)}</td>
               <td><span className="muted-cell">{item.ipAddress || '—'}</span></td>

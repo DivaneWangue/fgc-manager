@@ -39,14 +39,6 @@
   }
 }
 
-.welcome-date {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  color: #75826f;
-  font-size: 13px;
-}
-
 .dashboard-main-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.55fr) minmax(290px, .95fr);
@@ -274,7 +266,7 @@
   border-radius: 50%;
 }
 
-.impact-foot button,.dashboard-footer-note button {
+.impact-foot button {
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -293,7 +285,7 @@
 }
 
 .project-progress-list {
-  padding: 1px 17px 0;
+  padding: 1px 17px 10px;
 }
 
 .project-progress-row {
@@ -380,23 +372,8 @@
   font-size: 12px;
 }
 
-.add-project-row {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  width: calc(100% - 34px);
-  padding: 10px 0;
-  margin: 0 17px;
-  color: #5d8a64;
-  font-size: 13px;
-  font-weight: 600;
-  background: transparent;
-  border: 0;
-  cursor: pointer;
-}
-
 .activity-feed {
-  padding: 2px 17px 0;
+  padding: 2px 17px 10px;
 }
 
 .feed-item {
@@ -466,30 +443,4 @@
   border-radius: 50%;
 }
 
-.feed-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  padding: 11px 17px;
-  color: #4a8054;
-  font-size: 12px;
-  font-weight: 600;
-  background: transparent;
-  border: 0;
-  cursor: pointer;
-}
 
-.dashboard-footer-note {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  padding: 1px 2px 0;
-  color: #99a29a;
-  font-size: 12px;
-  > span {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-  }
-}

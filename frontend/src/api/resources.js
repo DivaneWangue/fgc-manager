@@ -121,6 +121,8 @@ export function mapUser(user) {
     role: roleLabels[user.role] || user.role,
     region: user.region || '—',
     initials: user.initials,
+    avatar: user.avatar || null,
+    rawRegion: user.region || '',
     color: roleColors[user.role] || 'green',
     active: user.active,
     status: user.active ? 'Actif' : 'Inactif',
@@ -148,7 +150,6 @@ export const loaders = {
   donors: () => api('/donors').then((rows) => rows.map(mapDonor)),
   users: () => api('/users', { query: ALL }).then((response) => response.items.map(mapUser)),
   reports: () => api('/reports', { query: ALL }).then((response) => response.items.map(mapReport)),
-  auditLogs: () => api('/audit-logs', { query: { limit: 6 } }).then(items),
   strategicAxes: () => api('/strategic-axes'),
   notifications: () => api('/notifications', { query: { limit: 10 } }),
 }
@@ -160,7 +161,7 @@ export function emptyValue(key) {
 
 // Collections nécessaires à chaque page.
 export const pageResources = {
-  dashboard: ['dashboard', 'projects', 'auditLogs'],
+  dashboard: ['dashboard', 'projects'],
   projects: ['projects'],
   campaigns: ['activities', 'sessions', 'beneficiaries', 'beneficiaryStats', 'projects'],
   field: ['sessions', 'activities'],

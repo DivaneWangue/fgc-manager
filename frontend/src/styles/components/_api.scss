@@ -148,31 +148,6 @@
   background: #fdf0ee;
 }
 
-// Notifications cliquables (marquer comme lue)
-button.notification-item {
-  width: 100%;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  background: none;
-  border: 0;
-  border-bottom: 1px solid #f1f3f1;
-  cursor: pointer;
-
-  &:hover {
-    background: #f8faf8;
-  }
-}
-
-.notification-read {
-  opacity: .65;
-}
-
-.notification-popover {
-  max-height: min(480px, 75vh);
-  overflow-y: auto;
-}
-
 .finance-empty {
   margin: 0 20px 14px;
 }

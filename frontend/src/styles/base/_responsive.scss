@@ -25,9 +25,6 @@
   .table-tools {
     gap: 5px;
   }
-  .quiet-button {
-    display: none;
-  }
 }
 
 @include down(lg) {
@@ -225,10 +222,6 @@
     }
     gap: 0;
   }
-  .notification-button {
-    width: 33px;
-    height: 33px;
-  }
   .popover {
     position: fixed;
     top: 55px;
@@ -308,9 +301,6 @@
       font-size: 12px;
       line-height: 1.4;
     }
-  }
-  .welcome-date {
-    display: none;
   }
   .panel-heading {
     padding: 14px 13px 10px;

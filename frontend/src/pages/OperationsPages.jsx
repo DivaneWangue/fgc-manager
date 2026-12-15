@@ -48,7 +48,6 @@ export function ProjectsPage({ projects, query, user, onOpenModal, onProjectSele
           </div>
           <div className="table-tools">
             <FilterSelect icon={Filter} label="Filtrer par région" value={region} onChange={setRegion} options={[{ value: 'Toutes les régions', label: 'Toutes les régions', count: projects.length }, ...regions.map((item) => ({ value: item, label: item, count: projects.filter((project) => project.region === item).length }))]} />
-            <button className="quiet-button" onClick={() => { setRegion('Toutes les régions'); setStatus('all') }}><SlidersHorizontal size={15} /> Réinitialiser</button>
             <Button icon={Download} variant="outline" onClick={() => downloadCsv('projets-fgc.csv', [['Code', 'Projet', 'Région', 'Bailleur', 'Statut', 'Budget (FCFA)', 'Dépenses validées (FCFA)', 'Avancement (%)'], ...filtered.map((item) => [item.code, item.name, item.region, item.donor, item.status, item.budget, item.spent, item.progress])])}>Exporter</Button>
           </div>
         </div>

@@ -1,5 +1,5 @@
-import { ArrowRight, ArrowUpRight, CalendarDays, Download, FolderKanban, Leaf, LogIn, MapPin, Plus, UsersRound, Wallet } from 'lucide-react'
-import { auditLabels, canAccess } from '../api/labels.js'
+import { ArrowRight, ArrowUpRight, FolderKanban, Leaf, LogIn, MapPin, UsersRound, Wallet } from 'lucide-react'
+import { canAccess } from '../api/labels.js'
 import { Panel, PanelHeading, ProgressBar, StatCard, StatusPill } from '../components/ui.jsx'
 import { formatMoney } from '../utils/formatters.js'
 
@@ -57,15 +57,13 @@ function ProjectProgress({ project, onClick }) {
   )
 }
 
-export default function DashboardPage({ user, dashboard, projects, auditLogs = [], onNavigate, onOpenModal }) {
+export default function DashboardPage({ user, dashboard, projects, onNavigate }) {
   const stats = dashboard || {}
   const people = stats.beneficiaries || {}
   const budget = stats.budget || {}
   const hectares = (stats.environmentalIndicators || []).find((item) => item.unit === 'ha')
   // Sans utilisateur : vue d'ensemble publique, en lecture seule
   const role = user?.role
-  const canCreateProject = ['admin', 'chef_projet'].includes(role)
-  const canRecordFinance = canAccess(role, 'finance')
   const firstPage = ['projects', 'campaigns', 'field', 'finance', 'reports'].find((page) => canAccess(role, page)) || 'projects'
 
   return (
@@ -75,7 +73,6 @@ export default function DashboardPage({ user, dashboard, projects, auditLogs = [
         {user
           ? <div><strong>Bonjour {user.firstName} <span>☀</span></strong><p>Votre impact grandit chaque jour. Voici le résumé de vos activités.</p></div>
           : <div><strong>Bienvenue sur FGC Manager</strong><p>Les résultats de la Family Green Corporation, mis à jour en temps réel.</p></div>}
-        <div className="welcome-date"><CalendarDays size={15} /> Données consolidées en temps réel</div>
         <button className="button button-primary workspace-enter" onClick={() => onNavigate(firstPage)}>
           Accéder à l’espace de travail {user ? <ArrowRight size={17} /> : <LogIn size={17} />}
         </button>
@@ -120,51 +117,27 @@ export default function DashboardPage({ user, dashboard, projects, auditLogs = [
             ))}
             {projects.length === 0 && <p className="muted-note">Aucun projet pour le moment.</p>}
           </div>
-          {canCreateProject && <button className="add-project-row" onClick={() => onOpenModal('project')}><Plus size={16} /> Ajouter un projet</button>}
         </Panel>
-        {!user && (
-          <Panel className="activity-feed-panel">
-            <PanelHeading title="Présence régionale" detail="Projets et budgets par région" />
-            <div className="activity-feed">
-              {(stats.regions || []).map((item) => (
-                <div className="feed-item" key={item.region || 'none'}>
-                  <span className="feed-avatar feed-green"><MapPin size={16} /></span>
-                  <span className="feed-copy"><strong>{item.region || 'Région non précisée'}</strong><small>{item.projects} projet{item.projects > 1 ? 's' : ''}</small><em>{formatMoney(item.budget)}</em></span>
-                </div>
-              ))}
-            </div>
-            <button className="feed-footer" onClick={() => onNavigate(firstPage)}>Se connecter pour voir le détail <ArrowRight size={14} /></button>
-          </Panel>
-        )}
-        {user && <Panel className="activity-feed-panel">
-          <PanelHeading title="Activité récente" detail={role === 'admin' ? 'Le journal des dernières actions' : 'Les points qui demandent votre attention'} />
+        <Panel className="activity-feed-panel">
+          <PanelHeading title="Présence régionale" detail="Projets et budgets par région" />
           <div className="activity-feed">
-            {auditLogs.map((item) => (
-              <div className="feed-item" key={item.id}>
-                <span className="feed-avatar feed-green">{item.user?.initials || 'FGC'}</span>
-                <span className="feed-copy"><strong>{auditLabels[item.action] || item.action}</strong><small>{item.user?.fullName || 'Système'}</small><em>{new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(item.createdAt))}</em></span>
-                <span className="feed-status-dot" />
-              </div>
-            ))}
-            {auditLogs.length === 0 && stats.pendingExpenses && (
+            {stats.pendingExpenses?.submitted > 0 && (
               <div className="feed-item">
                 <span className="feed-avatar feed-orange">€</span>
                 <span className="feed-copy"><strong>{stats.pendingExpenses.submitted} dépense(s) en attente de validation</strong><small>{formatMoney(stats.pendingExpenses.amount)} au total</small></span>
                 <span className="feed-status-dot" />
               </div>
             )}
+            {(stats.regions || []).map((item) => (
+              <div className="feed-item" key={item.region || 'none'}>
+                <span className="feed-avatar feed-green"><MapPin size={16} /></span>
+                <span className="feed-copy"><strong>{item.region || 'Région non précisée'}</strong><small>{item.projects} projet{item.projects > 1 ? 's' : ''}</small><em>{formatMoney(item.budget)}</em></span>
+              </div>
+            ))}
+            {(stats.regions || []).length === 0 && <p className="muted-note">Aucune région pour le moment.</p>}
           </div>
-          {canAccess(role, 'history')
-            ? <button className="feed-footer" onClick={() => onNavigate('history')}>Voir l’historique des connexions <ArrowRight size={14} /></button>
-            : canAccess(role, 'field') && <button className="feed-footer" onClick={() => onNavigate('field')}>Ouvrir la collecte terrain <ArrowRight size={14} /></button>}
-        </Panel>}
+        </Panel>
       </div>
-
-      {canRecordFinance && (
-        <div className="dashboard-footer-note">
-          <button onClick={() => onOpenModal('finance')}><Download size={15} /> Saisir une opération financière</button>
-        </div>
-      )}
     </div>
   )
 }

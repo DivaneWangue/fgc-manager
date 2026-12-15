@@ -179,7 +179,6 @@ export function DonorsPage({ donors, projects, reports, query, user, onOpenModal
             </tr>
           })}</tbody>
         </table>{filtered.length === 0 && <EmptyState icon={Search} title="Aucun partenaire trouvé" detail="Essayez une autre recherche ou ajoutez un bailleur." action={isAdmin && <Button icon={Plus} onClick={() => onOpenModal('donor')}>Ajouter un bailleur</Button>} />}</div>
-        <div className="table-footer"><span>À l’ouverture de l’accès, le bailleur reçoit par e-mail un mot de passe temporaire.</span></div>
       </Panel>
       <div className="donor-access-banner"><span><LockKeyhole size={18} /></span><div><strong>Validation avant publication</strong><small>Seuls les rapports validés par un administrateur sont visibles par les partenaires.</small></div></div>
     </div>
@@ -204,6 +203,7 @@ function MemberMenu({ member, onAction }) {
       <button className="row-arrow" aria-label={`Options ${member.name}`} aria-expanded={open} onClick={() => setOpen((value) => !value)}><MoreHorizontal size={17} /></button>
       {open && (
         <div className="row-menu">
+          <button onClick={() => { setOpen(false); onAction(member, 'edit') }}>Modifier la photo, le rôle ou la base</button>
           <button onClick={() => { setOpen(false); onAction(member, 'reset') }}>Envoyer un nouveau mot de passe</button>
           <button onClick={() => { setOpen(false); onAction(member, 'toggle') }}>{member.active ? 'Désactiver le compte' : 'Réactiver le compte'}</button>
         </div>
@@ -231,7 +231,7 @@ export function TeamPage({ team, query, user, onOpenModal, onUserAction }) {
         action={<Button icon={Plus} onClick={() => onOpenModal('team')}>Ajouter un membre</Button>}
       />
       <div className="team-summary">
-        <div className="team-summary-avatars">{team.slice(0, 4).map((member) => <Avatar key={member.id} initials={member.initials} color={member.color} />)}{team.length > 4 && <span className="team-extra">+{team.length - 4}</span>}</div>
+        <div className="team-summary-avatars">{team.slice(0, 4).map((member) => <Avatar key={member.id} initials={member.initials} src={member.avatar} color={member.color} />)}{team.length > 4 && <span className="team-extra">+{team.length - 4}</span>}</div>
         <div><strong>{team.length} comptes sur FGC Manager</strong><small>{team.filter((member) => member.active).length} actifs · répartis sur {new Set(team.map((item) => item.region)).size} bases</small></div>
         <div className="team-role-summary"><span><i className="role-dot role-admin" />Administration</span><strong>{count('admin')}</strong><span><i className="role-dot role-field" />Terrain & projets</span><strong>{count('animateur') + count('chef_projet')}</strong><span><i className="role-dot role-finance" />Finances</span><strong>{count('financier')}</strong></div>
       </div>
@@ -243,9 +243,8 @@ export function TeamPage({ team, query, user, onOpenModal, onUserAction }) {
           </div>
           <div className="table-scroll"><table>
             <thead><tr><th>Membre</th><th>Rôle</th><th>Base</th><th>Statut</th><th><span className="sr-only">Actions</span></th></tr></thead>
-            <tbody>{filtered.map((member) => <tr key={member.id}><td><div className="table-project"><Avatar initials={member.initials} color={member.color} /><span><strong>{member.name}</strong><small>{member.email}</small></span></div></td><td><span className={`role-chip role-chip-${member.color}`}>{member.role}</span></td><td>{member.region}</td><td><StatusPill>{member.mustChangePassword && member.active ? 'Invité' : member.status}</StatusPill></td><td>{member.id !== user.id && <MemberMenu member={member} onAction={onUserAction} />}</td></tr>)}</tbody>
+            <tbody>{filtered.map((member) => <tr key={member.id}><td><div className="table-project"><Avatar initials={member.initials} src={member.avatar} color={member.color} /><span><strong>{member.name}</strong><small>{member.email}</small></span></div></td><td><span className={`role-chip role-chip-${member.color}`}>{member.role}</span></td><td>{member.region}</td><td><StatusPill>{member.mustChangePassword && member.active ? 'Invité' : member.status}</StatusPill></td><td>{member.id !== user.id && <MemberMenu member={member} onAction={onUserAction} />}</td></tr>)}</tbody>
           </table>{filtered.length === 0 && <EmptyState icon={UsersRound} title="Aucun membre trouvé" detail="Modifiez le filtre ou ajoutez un nouveau profil." />}</div>
-          <div className="table-footer"><span>« Invité » : le membre n’a pas encore choisi son mot de passe.</span><button onClick={() => onOpenModal('team')}>Ajouter un membre <ArrowRight size={14} /></button></div>
         </Panel>
         <Panel className="roles-panel">
           <PanelHeading title="Rôles & permissions" detail="Niveaux d’accès appliqués par l’API" />
@@ -256,7 +255,6 @@ export function TeamPage({ team, query, user, onOpenModal, onUserAction }) {
             <div className="role-item"><span className="role-icon role-finance-bg"><FileSpreadsheet size={17} /></span><span><strong>{roleLabels.financier}</strong><small>Validation des dépenses, recettes</small></span><span className="role-count">{count('financier')}</span></div>
             <div className="role-item"><span className="role-icon role-donor-bg"><LockKeyhole size={17} /></span><span><strong>{roleLabels.bailleur}</strong><small>Lecture des rapports validés</small></span><span className="role-count">{count('bailleur')}</span></div>
           </div>
-          <div className="role-security-note"><LockKeyhole size={15} /> Administrateur et Financier se connectent avec un code envoyé par e-mail.</div>
         </Panel>
       </div>
       <div className="team-invite-banner"><span className="team-invite-icon"><Mail size={18} /></span><span><strong>Besoin d’élargir l’équipe ?</strong><small>Le nouveau membre reçoit un mot de passe temporaire par e-mail.</small></span><Button icon={Plus} variant="outline" onClick={() => onOpenModal('team')}>Ajouter un membre</Button></div>
@@ -306,7 +304,7 @@ export function SettingsPage({ user, notify, onSaveProfile, onChangePassword }) 
         <div className="settings-content">
           <Panel className="settings-panel" id="profile-settings">
             <PanelHeading title="Mon profil" detail="Informations de votre compte FGC Manager" />
-            <div className="org-profile"><Avatar initials={user.initials} color="green" /><div><strong>{user.fullName}</strong><small>{roleLabels[user.role]} · {user.region || 'FGC'}</small></div></div>
+            <div className="org-profile"><Avatar initials={user.initials} src={user.avatar} color="green" /><div><strong>{user.fullName}</strong><small>{roleLabels[user.role]} · {user.region || 'FGC'}</small></div></div>
             <div className="settings-form-grid">
               <label>Prénom<input value={profile.firstName} onChange={(event) => setProfile((current) => ({ ...current, firstName: event.target.value }))} /></label>
               <label>Nom<input value={profile.lastName} onChange={(event) => setProfile((current) => ({ ...current, lastName: event.target.value }))} /></label>

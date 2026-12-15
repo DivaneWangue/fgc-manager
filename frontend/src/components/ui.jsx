@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { regions } from '../api/labels.js'
-import { ArrowDownRight, ArrowUpRight, Check, ChevronDown, X } from 'lucide-react'
+import { ArrowDownRight, ArrowUpRight, Camera, Check, ChevronDown, Trash2, X } from 'lucide-react'
 
 export function Button({ children, icon: Icon, variant = 'primary', className = '', ...props }) {
   return (
@@ -131,8 +131,64 @@ export function ProgressBar({ value, color = 'green' }) {
   )
 }
 
-export function Avatar({ initials, color = 'green', size = 'normal' }) {
+export function Avatar({ initials, src, color = 'green', size = 'normal' }) {
+  if (src) return <img className={`avatar avatar-photo avatar-${size}`} src={src} alt="" />
   return <span className={`avatar avatar-${color} avatar-${size}`}>{initials}</span>
+}
+
+// Recadre l'image au centre en carré et la réduit à 256 px, en JPEG :
+// la photo pèse quelques dizaines de Ko et se stocke directement en base.
+function resizePhoto(file, size = 256) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file)
+    const image = new Image()
+    image.onload = () => {
+      const side = Math.min(image.naturalWidth, image.naturalHeight)
+      const canvas = document.createElement('canvas')
+      canvas.width = size
+      canvas.height = size
+      const context = canvas.getContext('2d')
+      context.fillStyle = '#ffffff'
+      context.fillRect(0, 0, size, size)
+      context.drawImage(image, (image.naturalWidth - side) / 2, (image.naturalHeight - side) / 2, side, side, 0, 0, size, size)
+      URL.revokeObjectURL(url)
+      resolve(canvas.toDataURL('image/jpeg', 0.85))
+    }
+    image.onerror = () => {
+      URL.revokeObjectURL(url)
+      reject(new Error('Ce fichier n’est pas une image lisible.'))
+    }
+    image.src = url
+  })
+}
+
+function PhotoField({ id, value, onChange }) {
+  const input = useRef(null)
+  const [error, setError] = useState('')
+
+  async function pick(event) {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (!file) return
+    try {
+      setError('')
+      onChange(await resizePhoto(file))
+    } catch (exception) {
+      setError(exception.message)
+    }
+  }
+
+  return (
+    <div className="photo-field">
+      <span className="photo-field-preview">{value ? <img src={value} alt="Aperçu de la photo" /> : <Camera size={22} />}</span>
+      <span className="photo-field-actions">
+        <button type="button" className="photo-field-button" onClick={() => input.current?.click()}>{value ? 'Changer la photo' : 'Choisir une photo'}</button>
+        {value && <button type="button" className="photo-field-remove" onClick={() => onChange('')}><Trash2 size={14} /> Retirer</button>}
+        <small>{error || 'JPEG, PNG ou WebP. Elle est recadrée en carré automatiquement.'}</small>
+      </span>
+      <input ref={input} id={id} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={pick} />
+    </div>
+  )
 }
 
 export function EmptyState({ icon: Icon, title, detail, action }) {
@@ -253,10 +309,21 @@ const formDefinitions = {
     description: 'Un mot de passe temporaire lui est envoyé par e-mail ; il devra le changer à sa première connexion.',
     submit: 'Créer le compte',
     fields: [
+      field('avatar', 'Photo de profil', 'photo', { optional: true, wide: true }),
       field('firstName', 'Prénom', 'text'),
       field('lastName', 'Nom', 'text'),
       field('email', 'Adresse e-mail', 'email'),
       field('phone', 'Téléphone', 'text', { optional: true }),
+      field('role', 'Rôle', 'select', { options: choices({ chef_projet: 'Chef de projet', animateur: 'Animateur terrain', financier: 'Financier / Comptable', admin: 'Administrateur' }) }),
+      field('region', 'Région / base', 'select', { options: ['Yaoundé', ...regions] }),
+    ],
+  },
+  memberEdit: {
+    title: 'Modifier le membre',
+    description: 'Changez sa photo, son rôle ou sa base. Le nouveau rôle s’applique dès sa prochaine action.',
+    submit: 'Enregistrer',
+    fields: [
+      field('avatar', 'Photo de profil', 'photo', { optional: true, wide: true }),
       field('role', 'Rôle', 'select', { options: choices({ chef_projet: 'Chef de projet', animateur: 'Animateur terrain', financier: 'Financier / Comptable', admin: 'Administrateur' }) }),
       field('region', 'Région / base', 'select', { options: ['Yaoundé', ...regions] }),
     ],
@@ -377,6 +444,8 @@ export function ActionModal({ type, sources = {}, initialValues = {}, onClose, o
                 )
               } else if (item.type === 'textarea') {
                 control = <textarea {...common} rows="3" placeholder="Informations complémentaires…" value={values[item.name] ?? ''} onChange={(event) => updateValue(item.name, event.target.value)} />
+              } else if (item.type === 'photo') {
+                control = <PhotoField id={id} value={values[item.name] || ''} onChange={(value) => updateValue(item.name, value)} />
               } else if (item.type === 'file') {
                 control = <input {...common} type="file" accept=".pdf,.jpg,.jpeg,.png" onChange={(event) => updateValue(item.name, event.target.files?.[0] || null)} />
               } else {

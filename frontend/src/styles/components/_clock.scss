@@ -1,5 +1,9 @@
-// Bouton date et heure (bas droite)
+// Bouton date et heure (bas droite) : un petit cadran à aiguilles qui tourne,
+// et une carte détaillée à l'ouverture.
 @use '../abstracts' as *;
+
+$clock-ink: #1f2d22;
+$clock-accent: #e0894b;
 
 .clock-widget {
   position: fixed;
@@ -9,59 +13,568 @@
   display: flex;
   align-items: flex-end;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
 }
 
+// ---------- Bouton ----------
 .clock-button {
+  position: relative;
   display: grid;
-  width: 46px;
-  height: 46px;
+  width: 52px;
+  height: 52px;
   padding: 0;
   place-items: center;
-  color: $white;
-  background: var(--green);
+  background: linear-gradient(145deg, #3f8a52, var(--green-dark));
   border: 0;
   border-radius: 50%;
-  box-shadow: 0 10px 28px rgba(25,46,30,.25);
+  box-shadow: 0 10px 26px rgba(25,46,30,.28), inset 0 1px 0 rgba(255,255,255,.18);
   cursor: pointer;
-  transition: background .18s, transform .18s;
-  &:hover {
-    background: var(--green-dark);
-    transform: translateY(-1px);
+  transition: transform .2s ease, box-shadow .2s ease;
+
+  // Halo qui respire doucement autour du bouton
+  &::before {
+    position: absolute;
+    inset: -5px;
+    content: '';
+    border: 2px solid rgba(98,157,88,.35);
+    border-radius: 50%;
+    animation: clock-halo 3.2s ease-in-out infinite;
   }
+
+  &:hover {
+    box-shadow: 0 14px 32px rgba(25,46,30,.32), inset 0 1px 0 rgba(255,255,255,.18);
+    transform: translateY(-2px);
+  }
+
   &:focus-visible {
     outline: 3px solid #b9d8b4;
-    outline-offset: 2px;
+    outline-offset: 4px;
+  }
+
+  .clock-face-dial {
+    fill: rgba(255,255,255,.12);
+    stroke: rgba(255,255,255,.55);
+    stroke-width: 5;
+  }
+
+  .clock-hand {
+    stroke: $white;
+  }
+
+  .clock-face-center {
+    fill: $white;
   }
 }
 
 .clock-button-active {
-  background: var(--green-dark);
+  transform: scale(.94);
+
+  &::before {
+    animation: none;
+    opacity: 0;
+  }
+
+  &:hover {
+    transform: scale(.94);
+  }
 }
 
+@keyframes clock-halo {
+  0%, 100% {
+    opacity: .2;
+    transform: scale(.94);
+  }
+
+  50% {
+    opacity: .9;
+    transform: scale(1.04);
+  }
+}
+
+// ---------- Cadran (commun au bouton et à la carte) ----------
+.clock-face {
+  display: block;
+  overflow: visible;
+}
+
+.clock-hand {
+  stroke-linecap: round;
+}
+
+.clock-hand-hour {
+  stroke-width: 6.5;
+}
+
+.clock-hand-minute {
+  stroke-width: 4.5;
+}
+
+.clock-hand-second {
+  stroke: $clock-accent !important;
+  stroke-width: 1.8;
+}
+
+// ---------- Carte ----------
 .clock-panel {
+  width: min(340px, calc(100vw - 24px));
+  padding: 18px;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 100% 0, rgba(98,157,88,.14), transparent 55%),
+    $white;
+  border: 1px solid #e2eae1;
+  border-radius: 18px;
+  box-shadow: 0 22px 50px rgba(25,46,30,.18), 0 2px 6px rgba(25,46,30,.06);
+  transform-origin: bottom right;
+  animation: clock-panel-in .24s cubic-bezier(.2,.9,.3,1.2);
+
+  .clock-face-dial {
+    fill: #f6faf5;
+    stroke: #dbe7d8;
+    stroke-width: 2;
+  }
+
+  .clock-tick {
+    stroke: #c9d6c7;
+    stroke-width: 1;
+    stroke-linecap: round;
+  }
+
+  .clock-tick-hour {
+    stroke: #7fa27a;
+    stroke-width: 2.2;
+  }
+
+  .clock-hand {
+    stroke: $clock-ink;
+  }
+
+  .clock-hand-minute {
+    stroke: var(--green-dark);
+  }
+
+  .clock-face-center {
+    fill: $clock-accent;
+    stroke: $white;
+    stroke-width: 1.5;
+  }
+}
+
+@keyframes clock-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(.92);
+  }
+}
+
+.clock-panel-top {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
+  gap: 16px;
+}
+
+.clock-panel-reading {
+  display: flex;
+  min-width: 0;
   flex-direction: column;
-  gap: 3px;
-  min-width: 210px;
-  padding: 13px 16px;
-  background: $white;
-  border: 1px solid #e4ebe3;
-  border-radius: 12px;
-  box-shadow: 0 12px 35px rgba(25,46,30,.15);
-  animation: toast-in .2s ease-out;
+  gap: 2px;
+}
+
+.clock-greeting {
+  color: var(--green);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .6px;
+  text-transform: uppercase;
 }
 
 .clock-time {
-  color: #1f2d22;
-  font: 700 26px $font-heading;
+  color: $clock-ink;
+  font: 800 34px/1.05 $font-heading;
   font-variant-numeric: tabular-nums;
-  letter-spacing: -.5px;
+  letter-spacing: -1px;
+
+  small {
+    margin-left: 4px;
+    color: $clock-accent;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0;
+  }
 }
 
 .clock-date {
-  color: #849087;
-  font-size: 14px;
-  text-transform: capitalize;
+  color: #7d897f;
+  font-size: 13px;
+  line-height: 1.35;
+
+  &::first-letter {
+    text-transform: uppercase;
+  }
+}
+
+.clock-progress {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px dashed #e1e9e0;
+}
+
+.clock-progress-label {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 7px;
+  color: #7d897f;
+  font-size: 12px;
+
+  strong {
+    color: $clock-ink;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.clock-progress-track {
+  height: 7px;
+  overflow: hidden;
+  background: #edf3ec;
+  border-radius: 99px;
+
+  span {
+    display: block;
+    height: 100%;
+    background: linear-gradient(90deg, #8cc084, var(--green) 60%, $clock-accent);
+    border-radius: inherit;
+    transition: width .6s ease;
+  }
+}
+
+.clock-chips {
+  display: flex;
+  gap: 8px;
+  margin-top: 13px;
+
+  span {
+    padding: 5px 10px;
+    color: #4f6a53;
+    font-size: 12px;
+    font-weight: 600;
+    background: #f1f6f0;
+    border: 1px solid #e1ebdf;
+    border-radius: 99px;
+  }
+}
+
+// ---------- Pastille du nombre de notifications ----------
+.clock-badge {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  display: grid;
+  min-width: 21px;
+  height: 21px;
+  padding: 0 5px;
+  place-items: center;
+  color: $white;
+  font: 800 11px/1 $font-heading;
+  background: linear-gradient(145deg, #f09a5c, #d9693a);
+  border: 2px solid $white;
+  border-radius: 99px;
+  box-shadow: 0 4px 10px rgba(217,105,58,.4);
+  animation: clock-badge-pop .45s cubic-bezier(.2,1.6,.4,1);
+}
+
+@keyframes clock-badge-pop {
+  from {
+    transform: scale(0);
+  }
+}
+
+// Le halo passe à l'orange tant qu'il reste des notifications à lire
+.clock-button-alert::before {
+  border-color: rgba(224,137,75,.55);
+}
+
+// ---------- Onglets ----------
+.clock-tabs {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin: -4px -4px 16px;
+  padding: 4px;
+  background: #eef3ed;
+  border-radius: 12px;
+
+  button {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 6px;
+    color: #6f7d72;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    background: none;
+    border: 0;
+    border-radius: 9px;
+    transition: color .2s;
+
+    &.active {
+      color: $clock-ink;
+    }
+
+    &:focus-visible {
+      outline: 2px solid #b9d8b4;
+    }
+
+    b {
+      min-width: 18px;
+      padding: 2px 5px;
+      color: $white;
+      font-size: 10px;
+      line-height: 1.2;
+      background: $clock-accent;
+      border-radius: 99px;
+    }
+  }
+}
+
+// Fond blanc qui glisse sous l'onglet actif
+.clock-tabs-glider {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc(50% - 4px);
+  background: $white;
+  border-radius: 9px;
+  box-shadow: 0 2px 8px rgba(25,46,30,.1);
+  transition: transform .28s cubic-bezier(.3,.9,.3,1);
+}
+
+.clock-tabs-glider-right {
+  transform: translateX(100%);
+}
+
+.clock-tab-body {
+  animation: clock-tab-in .22s ease-out;
+}
+
+@keyframes clock-tab-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+.clock-chip-alert {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: auto;
+  padding: 5px 10px;
+  color: #b8582a;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  background: #fdf1e8;
+  border: 1px solid #f6d9c4;
+  border-radius: 99px;
+
+  &:hover {
+    background: #fbe7d8;
+  }
+}
+
+// ---------- Liste des notifications ----------
+.clock-notif-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  color: #7d897f;
+  font-size: 12px;
+  font-weight: 600;
+
+  button {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 8px;
+    color: var(--green);
+    font: inherit;
+    cursor: pointer;
+    background: none;
+    border: 0;
+    border-radius: 7px;
+
+    &:hover {
+      background: #eef5ec;
+    }
+  }
+}
+
+.clock-notif-list {
+  display: grid;
+  gap: 4px;
+  max-height: min(340px, 55vh);
+  margin: 0 -8px;
+  padding: 0 4px;
+  overflow-y: auto;
+  list-style: none;
+  scrollbar-width: thin;
+}
+
+.clock-notif {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  width: 100%;
+  padding: 10px;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: 12px;
+  transition: background .15s;
+
+  &:hover {
+    background: #f4f8f3;
+
+    em {
+      text-decoration: underline;
+    }
+  }
+}
+
+.clock-notif-unread {
+  background: #fbf7f2;
+
+  &:hover {
+    background: #f8f0e6;
+  }
+}
+
+.clock-notif-icon {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 11px;
+
+  &.tone-green {
+    color: #3f7950;
+    background: #e7f1e8;
+  }
+
+  &.tone-orange {
+    color: #b8642f;
+    background: #fbeee2;
+  }
+
+  &.tone-blue {
+    color: #46708f;
+    background: #e8f0f7;
+  }
+
+  &.tone-red {
+    color: #b04a42;
+    background: #fbeceb;
+  }
+}
+
+.clock-notif-copy {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+
+  strong {
+    color: $clock-ink;
+    font-size: 13px;
+  }
+
+  > span {
+    display: -webkit-box;
+    overflow: hidden;
+    color: #6f7b71;
+    font-size: 12.5px;
+    line-height: 1.4;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  small {
+    margin-top: 2px;
+    color: #a0a9a1;
+    font-size: 11.5px;
+  }
+
+  em {
+    color: var(--green);
+    font-style: normal;
+    font-weight: 700;
+  }
+}
+
+.clock-notif-dot {
+  width: 8px;
+  height: 8px;
+  flex: 0 0 auto;
+  margin-top: 6px;
+  background: $clock-accent;
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px rgba(224,137,75,.18);
+}
+
+.clock-empty {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 4px;
+  padding: 22px 10px 14px;
+  text-align: center;
+
+  strong {
+    margin-top: 8px;
+    color: $clock-ink;
+    font: 700 15px $font-heading;
+  }
+
+  small {
+    color: #8a958c;
+    font-size: 13px;
+  }
+}
+
+.clock-empty-icon {
+  display: grid;
+  width: 56px;
+  height: 56px;
+  place-items: center;
+  color: var(--green);
+  background: radial-gradient(circle, #eef6ec 60%, #e1eedd);
+  border-radius: 50%;
+  box-shadow: 0 0 0 8px #f4f9f3;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .clock-button::before,
+  .clock-panel,
+  .clock-badge,
+  .clock-tab-body {
+    animation: none;
+  }
+
+  .clock-tabs-glider {
+    transition: none;
+  }
 }

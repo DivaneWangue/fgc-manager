@@ -198,7 +198,7 @@ function Workspace({ user, initialPage = 'dashboard', onUserChange, onLogout }) 
     }
   }
 
-  async function saveRecord(type, values) {
+  async function saveRecord(type, values, context = {}) {
     if (type === 'project') {
       const project = await api('/projects', {
         method: 'POST',
@@ -291,10 +291,18 @@ function Workspace({ user, initialPage = 'dashboard', onUserChange, onLogout }) 
     } else if (type === 'team') {
       const member = await api('/users', {
         method: 'POST',
-        body: { firstName: values.firstName.trim(), lastName: values.lastName.trim(), email: values.email.trim(), role: values.role, region: values.region, phone: orNull(values.phone) },
+        body: { firstName: values.firstName.trim(), lastName: values.lastName.trim(), email: values.email.trim(), role: values.role, region: values.region, phone: orNull(values.phone), avatar: values.avatar || null },
       })
       await reload('users')
       notify(`Le compte de ${member.fullName} a été créé. Son mot de passe temporaire lui a été envoyé par e-mail.`)
+    } else if (type === 'memberEdit') {
+      const member = await api(`/users/${context.id}`, {
+        method: 'PATCH',
+        body: { role: values.role, region: values.region, avatar: values.avatar || '' },
+      })
+      await reload('users')
+      if (member.id === user.id) onUserChange(member)
+      notify(`Le profil de ${member.fullName} a été mis à jour.`)
     } else if (type === 'report') {
       const report = await api('/reports', {
         method: 'POST',
@@ -339,6 +347,7 @@ function Workspace({ user, initialPage = 'dashboard', onUserChange, onLogout }) 
     ),
     user: (member, action) => {
       if (action === 'toggle') return perform(() => api(`/users/${member.id}`, { method: 'PATCH', body: { active: !member.active } }), member.active ? `Le compte de ${member.name} est désactivé.` : `Le compte de ${member.name} est réactivé.`, ['users'])
+      if (action === 'edit') return openModal('memberEdit', { id: member.id, avatar: member.avatar || '', role: member.roleCode, region: member.rawRegion || 'Yaoundé' })
       if (action === 'reset') return perform(() => api(`/users/${member.id}/reset-password`, { method: 'POST' }), `Un nouveau mot de passe temporaire a été envoyé à ${member.email}.`)
       return Promise.resolve(false)
     },
@@ -410,7 +419,7 @@ function Workspace({ user, initialPage = 'dashboard', onUserChange, onLogout }) 
       case 'settings':
         return <SettingsPage {...shared} onSaveProfile={actions.profile} onChangePassword={actions.password} />
       default:
-        return <DashboardPage user={user} dashboard={data.dashboard} projects={list('projects')} auditLogs={list('auditLogs')} onNavigate={handleNavigate} onOpenModal={openModal} />
+        return <DashboardPage user={user} dashboard={data.dashboard} projects={list('projects')} onNavigate={handleNavigate} />
     }
   }
 
@@ -423,22 +432,25 @@ function Workspace({ user, initialPage = 'dashboard', onUserChange, onLogout }) 
         user={user}
         activePage={page}
         projects={data.projects || []}
-        notifications={data.notifications}
         badges={{ campaigns: activeActivities || null }}
         query={query}
         setQuery={setQuery}
         onNavigate={handleNavigate}
-        onReadNotification={actions.readNotification}
-        onReadAll={actions.readAllNotifications}
         onLogout={onLogout}
       />
       <main className="main-content">
         <div className="main-content-inner">{renderPage()}</div>
         <footer className="app-footer"><span>© 2026 Family Green Corporation</span><span>FGC Manager</span></footer>
       </main>
-      {modal && <ActionModal key={modal.type} type={modal.type} initialValues={modal.initialValues} sources={sources} onClose={() => setModal(null)} onSave={(values) => saveRecord(modal.type, values)} />}
+      {modal && <ActionModal key={modal.type} type={modal.type} initialValues={modal.initialValues} sources={sources} onClose={() => setModal(null)} onSave={(values) => saveRecord(modal.type, values, modal.initialValues)} />}
       {selectedProject && <ProjectDetails project={selectedProject} user={user} onClose={() => setSelectedProject(null)} onOpenFinance={() => { const projectId = selectedProject.id; setSelectedProject(null); openModal('finance', { projectId }) }} />}
-      <ClockButton />
+      <ClockButton
+        notifications={data.notifications || { items: [], meta: { unreadCount: 0 } }}
+        role={user.role}
+        onReadNotification={actions.readNotification}
+        onReadAll={actions.readAllNotifications}
+        onNavigate={handleNavigate}
+      />
       {toast && (
         <div className={`toast-message ${toast.tone === 'error' ? 'toast-error' : ''}`} role={toast.tone === 'error' ? 'alert' : 'status'}>
           <span>{toast.tone === 'error' ? <AlertCircle size={17} /> : <Check size={17} />}</span>
