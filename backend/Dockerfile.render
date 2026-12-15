@@ -5,6 +5,12 @@ FROM dunglas/frankenphp:1-php8.4-alpine
 
 RUN install-php-extensions bcmath intl opcache pdo_pgsql zip
 
+# L'image officielle donne à frankenphp une « capability » (ouvrir les ports < 1024).
+# Render l'interdit : le binaire refuse alors de démarrer (« Operation not permitted »).
+# On écoute sur $PORT (10000), elle est donc inutile : on la retire.
+RUN apk add --no-cache libcap \
+    && (setcap -r /usr/local/bin/frankenphp || true)
+
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 COPY docker/render/php.ini $PHP_INI_DIR/conf.d/zz-app.ini
 
@@ -25,3 +31,5 @@ RUN composer dump-autoload --classmap-authoritative --no-dev \
 
 EXPOSE 10000
 CMD ["sh", "docker/render/start.sh"]
+
+
