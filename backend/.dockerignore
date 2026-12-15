@@ -4,3 +4,9 @@
 vendor
 var
 .phpunit.cache
+
+# Render : dossiers et fichiers inutiles dans l image
+tests
+.env.dev
+.env.test
+phpunit.dist.xml

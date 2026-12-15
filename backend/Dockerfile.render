@@ -1,0 +1,27 @@
+# Image pour Render (et tout hébergeur qui attend un serveur HTTP sur $PORT).
+# Le Dockerfile principal reste en PHP-FPM, derrière Nginx dans docker-compose.
+# Ici, FrankenPHP (Caddy + PHP) sert directement l'API en HTTP.
+FROM dunglas/frankenphp:1-php8.4-alpine
+
+RUN install-php-extensions bcmath intl opcache pdo_pgsql zip
+
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+COPY docker/render/php.ini $PHP_INI_DIR/conf.d/zz-app.ini
+
+ENV APP_ENV=prod \
+    APP_DEBUG=0 \
+    PORT=10000
+WORKDIR /app
+
+# Dépendances d'abord, pour profiter du cache Docker
+COPY composer.json composer.lock symfony.lock ./
+RUN composer install --no-dev --no-scripts --no-autoloader --prefer-dist --no-interaction
+
+COPY . .
+RUN composer dump-autoload --classmap-authoritative --no-dev \
+    && php bin/console cache:warmup \
+    && mkdir -p var/storage \
+    && chmod +x docker/render/start.sh
+
+EXPOSE 10000
+CMD ["sh", "docker/render/start.sh"]

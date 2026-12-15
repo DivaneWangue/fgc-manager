@@ -3,6 +3,9 @@ framework:
     secret: '%env(APP_SECRET)%'
     default_locale: fr
     enabled_locales: [fr, en]
+    # Derrière un proxy (Render, Nginx) : adresse IP et HTTPS d'origine lus dans les en-têtes X-Forwarded-*
+    trusted_proxies: '%env(TRUSTED_PROXIES)%'
+    trusted_headers: ['x-forwarded-for', 'x-forwarded-proto', 'x-forwarded-port', 'x-forwarded-host']
 
 when@test:
     framework:

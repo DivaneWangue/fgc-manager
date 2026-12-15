@@ -1,0 +1,12 @@
+{
+	frankenphp
+	# Render termine déjà le HTTPS : le conteneur écoute en HTTP simple.
+	auto_https off
+	admin off
+}
+
+:{$PORT:10000} {
+	root * /app/public
+	encode zstd gzip
+	php_server
+}

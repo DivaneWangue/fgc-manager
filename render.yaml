@@ -1,0 +1,41 @@
+# Déploiement Render (Blueprint) : API Symfony + base PostgreSQL.
+# Render > New > Blueprint, puis choisir ce dépôt.
+services:
+  - type: web
+    name: fgc-manager-api
+    runtime: docker
+    rootDir: backend
+    dockerfilePath: ./Dockerfile.render
+    dockerContext: .
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: APP_ENV
+        value: prod
+      - key: APP_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: fgc-manager-db
+          property: connectionString
+      # Pas de worker séparé : e-mails et PDF traités pendant la requête
+      - key: MESSENGER_TRANSPORT_DSN
+        value: sync://
+      - key: TRUSTED_PROXIES
+        value: REMOTE_ADDR
+      # Adresse du frontend, autorisée à appeler l'API (ex. ^https://fgc-manager\.onrender\.com$)
+      - key: CORS_ALLOW_ORIGIN
+        sync: false
+      - key: FRONTEND_URL
+        sync: false
+      # Serveur d'envoi d'e-mails (ex. smtp://utilisateur:motdepasse@smtp.exemple.com:587)
+      - key: MAILER_DSN
+        sync: false
+      # Laisser à false tant que MAILER_DSN n'est pas configuré :
+      # sinon le code de connexion n'arrive jamais et personne ne peut se connecter.
+      - key: TWO_FACTOR_ENABLED
+        value: "false"
+
+databases:
+  - name: fgc-manager-db
+    databaseName: fgds
+    user: fgds
