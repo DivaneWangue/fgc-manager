@@ -79,4 +79,23 @@ final class AuthTest extends ApiTestCase
         self::assertTrue($created['mustChangePassword']);
         self::assertQueuedEmailCount(1);
     }
+
+    public function testAdminSetsAProfilePhoto(): void
+    {
+        $photo = 'data:image/jpeg;base64,'.base64_encode('fake-jpeg');
+        $created = $this->api('POST', '/api/v1/users', self::ADMIN, [
+            'firstName' => 'Paul', 'lastName' => 'Essomba', 'email' => 'p.essomba@family-green.org', 'role' => 'animateur', 'avatar' => $photo,
+        ]);
+        $this->assertStatus(201);
+        self::assertSame($photo, $created['avatar']);
+
+        // Autre chose qu'une image : refusé
+        $this->api('PATCH', '/api/v1/users/'.$created['id'], self::ADMIN, ['avatar' => 'data:text/html;base64,PHNjcmlwdD4=']);
+        $this->assertStatus(422);
+
+        // Chaîne vide : la photo est retirée
+        $updated = $this->api('PATCH', '/api/v1/users/'.$created['id'], self::ADMIN, ['avatar' => '']);
+        $this->assertStatus(200);
+        self::assertNull($updated['avatar']);
+    }
 }

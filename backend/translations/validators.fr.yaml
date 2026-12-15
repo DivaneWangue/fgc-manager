@@ -1,1 +1,3 @@
 beneficiary.identification_required: "Indiquez un téléphone ou un village pour identifier le bénéficiaire."
+user.avatar_invalid: "La photo doit être une image JPEG, PNG ou WebP."
+user.avatar_too_large: "La photo est trop lourde (500 Ko maximum)."

@@ -55,6 +55,7 @@ final class UserController extends ApiController
             $input->phone,
             $input->region,
             $input->locale,
+            $input->avatar,
         );
 
         return $this->created(UserView::from($user));
@@ -87,6 +88,9 @@ final class UserController extends ApiController
         }
         if (null !== $input->role) {
             $this->userManager->changeRole($user, $input->role, $actor);
+        }
+        if (null !== $input->avatar) {
+            $user->setAvatar($input->avatar);
         }
         if (null !== $input->active) {
             $this->userManager->setActive($user, $input->active, $actor);

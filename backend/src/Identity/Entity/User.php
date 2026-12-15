@@ -43,6 +43,14 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(length: 100, nullable: true)]
     private ?string $region = null;
 
+    /**
+     * Photo de profil, en data URL (data:image/jpeg;base64,…). Gardée en base,
+     * et non sur le disque, pour survivre aux redéploiements (Render gratuit).
+     * Le frontend la réduit avant l'envoi : quelques dizaines de Ko.
+     */
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    private ?string $avatar = null;
+
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
     private \DateTimeImmutable $createdAt;
 
@@ -187,6 +195,16 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function setRegion(?string $region): void
     {
         $this->region = $region;
+    }
+
+    public function getAvatar(): ?string
+    {
+        return $this->avatar;
+    }
+
+    public function setAvatar(?string $avatar): void
+    {
+        $this->avatar = $avatar ?: null;
     }
 
     public function getCreatedAt(): \DateTimeImmutable

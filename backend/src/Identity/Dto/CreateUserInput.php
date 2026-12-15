@@ -26,6 +26,10 @@ final readonly class CreateUserInput
         public ?string $region = null,
         #[Assert\Choice(choices: ['fr', 'en'])]
         public string $locale = 'fr',
+        /** Photo de profil en data URL (JPEG, PNG ou WebP), facultative. */
+        #[Assert\Length(max: 700000, maxMessage: 'user.avatar_too_large')]
+        #[Assert\Regex(pattern: '#^(data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+)?$#', message: 'user.avatar_invalid')]
+        public ?string $avatar = null,
     ) {
     }
 }

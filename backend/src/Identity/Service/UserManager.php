@@ -29,7 +29,7 @@ final readonly class UserManager
     /**
      * Crée un compte avec un mot de passe temporaire envoyé par email.
      */
-    public function create(string $firstName, string $lastName, string $email, Role $role, ?string $phone = null, ?string $region = null, string $locale = 'fr'): User
+    public function create(string $firstName, string $lastName, string $email, Role $role, ?string $phone = null, ?string $region = null, string $locale = 'fr', ?string $avatar = null): User
     {
         if ($this->users->findOneByEmail($email)) {
             throw BusinessRuleException::conflict('user.email_taken', ['%email%' => $email]);
@@ -39,6 +39,7 @@ final readonly class UserManager
         $user->setPhone($phone);
         $user->setRegion($region);
         $user->setLocale($locale);
+        $user->setAvatar($avatar);
 
         $temporaryPassword = self::generatePassword();
         $user->setPassword($this->passwordHasher->hashPassword($user, $temporaryPassword), temporary: true);

@@ -21,6 +21,10 @@ final readonly class UpdateUserInput
         #[Assert\Length(max: 100)]
         public ?string $region = null,
         public ?bool $active = null,
+        /** Photo de profil en data URL ; chaîne vide pour la retirer. */
+        #[Assert\Length(max: 700000, maxMessage: 'user.avatar_too_large')]
+        #[Assert\Regex(pattern: '#^(data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+)?$#', message: 'user.avatar_invalid')]
+        public ?string $avatar = null,
     ) {
     }
 }

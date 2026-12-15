@@ -22,6 +22,7 @@ final class UserView
             'role' => $user->getRole()->value,
             'region' => $user->getRegion(),
             'locale' => $user->getLocale(),
+            'avatar' => $user->getAvatar(),
             'active' => $user->isActive(),
             'mustChangePassword' => $user->mustChangePassword(),
             'createdAt' => $user->getCreatedAt()->format(\DATE_ATOM),
@@ -36,6 +37,7 @@ final class UserView
             'id' => $user->getId(),
             'fullName' => $user->getFullName(),
             'initials' => $user->getInitials(),
+            'avatar' => $user->getAvatar(),
         ] : null;
     }
 }
