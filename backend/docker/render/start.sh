@@ -9,4 +9,11 @@ case "${MESSENGER_TRANSPORT_DSN:-}" in
   doctrine://*) php bin/console messenger:setup-transports --no-interaction ;;
 esac
 
+# Premier administrateur, créé seulement s'il n'existe pas encore
+# (Render gratuit n'a pas de terminal pour lancer la commande à la main).
+if [ -n "${ADMIN_EMAIL:-}" ] && [ -n "${ADMIN_PASSWORD:-}" ]; then
+  php bin/console app:create-admin "$ADMIN_EMAIL" "${ADMIN_FIRST_NAME:-Admin}" "${ADMIN_LAST_NAME:-FGC}" --if-missing --no-interaction \
+    || echo "Administrateur non créé : voir le message ci-dessus." >&2
+fi
+
 exec frankenphp run --config /app/docker/render/Caddyfile
